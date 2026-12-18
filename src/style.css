@@ -1,0 +1,932 @@
+/* Fonts from the app (SIL OFL 1.1, see licences/). */
+@font-face {
+  font-family: "Quicksand";
+  src: url("./fonts/quicksand.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Figtree";
+  src: url("./fonts/figtree.woff2") format("woff2");
+  font-weight: 300 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Caveat";
+  src: url("./fonts/caveat.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+/* Colours from the app's Color.kt, light then dark. */
+:root {
+  color-scheme: light dark;
+
+  --chalk-light: #f6f5f1;
+  --paper-light: #ffffff;
+  --ink-light: #1e1f24;
+  --ink2-light: #5e606a;
+  --hair-light: #e7e5de;
+  --pen-light: #2b5bd7;
+  --sky-light: #cfe8f6;
+  --mint-light: #d9eec9;
+  --butter-light: #fbe7a1;
+  --peach-light: #f8d5c6;
+
+  --chalk-dark: #1a1718;
+  --paper-dark: #262223;
+  --ink-dark: #f4efe9;
+  --ink2-dark: #cfc8c3;
+  --hair-dark: #3a3436;
+  --raised-dark: #302b2c;
+  --pen-dark: #9db6ff;
+  --sky-dark: #93c3e2;
+  --mint-dark: #a5cf92;
+  --butter-dark: #e6c76a;
+  --peach-dark: #e4a993;
+  /* Text on the pastel tiles in dark mode. */
+  --on-pastel-dark: #1e1f24;
+
+  --bg: var(--chalk-light);
+  --paper: var(--paper-light);
+  --ink: var(--ink-light);
+  --ink2: var(--ink2-light);
+  --hair: var(--hair-light);
+  --pen: var(--pen-light);
+  --sky: var(--sky-light);
+  --mint: var(--mint-light);
+  --butter: var(--butter-light);
+  --peach: var(--peach-light);
+  --on-pastel: var(--ink-light);
+  --footer-bg: var(--ink-light);
+  --footer-ink: var(--chalk-light);
+
+  @media (prefers-color-scheme: dark) {
+    --bg: var(--chalk-dark);
+    --paper: var(--paper-dark);
+    --ink: var(--ink-dark);
+    --ink2: var(--ink2-dark);
+    --hair: var(--hair-dark);
+    --pen: var(--pen-dark);
+    --sky: var(--sky-dark);
+    --mint: var(--mint-dark);
+    --butter: var(--butter-dark);
+    --peach: var(--peach-dark);
+    --on-pastel: var(--on-pastel-dark);
+    --footer-bg: var(--raised-dark);
+    --footer-ink: var(--ink-dark);
+  }
+
+  --font-heading: "Quicksand", "Figtree", system-ui, sans-serif;
+  --font-body: "Figtree", system-ui, sans-serif;
+  --font-pen: "Caveat", "Segoe Print", cursive;
+
+  --text-body: 1.125rem;
+  --text-small: 0.95rem;
+  --text-h1: clamp(2.6rem, 1.6rem + 5vw, 5.4rem);
+  --text-hero: clamp(3rem, 1rem + 7.5vw, 9rem);
+  --text-h2: clamp(2.4rem, 1.2rem + 4.5vw, 5.5rem);
+  --text-h3: clamp(1.4rem, 1.2rem + 1vw, 1.9rem);
+  --text-big: clamp(1.6rem, 1rem + 2vw, 2.8rem);
+
+  --space-1: 0.5rem;
+  --space-2: 1rem;
+  --space-3: 1.5rem;
+  --space-4: 2.5rem;
+  --space-5: 4rem;
+  --space-section: clamp(5rem, 3rem + 9vw, 10rem);
+
+  --radius-card: 1.75rem;
+  --radius-button: 0.9rem;
+  --radius-phone: 2.4rem;
+  --width-page: 72rem;
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+  --width-text: 36rem;
+  --phone-width: clamp(13.5rem, 55vw, 18.75rem);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  accent-color: var(--pen);
+  scrollbar-color: var(--ink2) var(--bg);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  line-height: 1.6;
+  font-size-adjust: from-font;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  margin: 0;
+}
+
+h1 {
+  font-size: var(--text-h1);
+  line-height: 1.08;
+}
+h2 {
+  font-size: var(--text-h2);
+}
+h3 {
+  font-size: var(--text-h3);
+}
+
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color 0.2s;
+  &:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+:focus-visible {
+  outline: 3px solid var(--pen);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.skip-link {
+  position: absolute;
+  left: var(--space-2);
+  top: -4rem;
+  padding: var(--space-1) var(--space-2);
+  background: var(--ink);
+  color: var(--bg);
+  border-radius: var(--radius-button);
+  z-index: 1;
+  &:focus {
+    top: var(--space-2);
+  }
+}
+
+.wrap {
+  width: min(100% - 2 * var(--space-3), var(--width-page));
+  margin-inline: auto;
+}
+
+/* Header and footer */
+
+.site-header {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  padding: var(--space-3) var(--gutter);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 1.2rem;
+  text-decoration: none;
+  img {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+}
+
+.site-footer {
+  margin-top: var(--space-section);
+  padding: var(--space-5) var(--gutter) 0;
+  background: var(--footer-bg);
+  color: var(--footer-ink);
+  font-size: var(--text-small);
+  overflow: clip;
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li + li::before {
+    content: "·";
+    content: "·" / "";
+    margin-inline: var(--space-2);
+  }
+  .gpl {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    img {
+      width: 4.5rem;
+      padding: 0.2rem 0.35rem;
+      background: var(--paper-light);
+      border-radius: 0.35rem;
+    }
+  }
+}
+
+.wordmark {
+  display: flex;
+  align-items: center;
+  gap: 0.2em;
+  margin: var(--space-5) 0 0;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: clamp(3rem, 12.5vw, 13rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+  translate: 0 0.12em;
+  img {
+    width: 0.95em;
+    height: 0.95em;
+    border-radius: 0.22em;
+  }
+}
+
+/* Shared pieces */
+
+.phone {
+  width: var(--phone-width);
+  flex: none;
+  border: 0.45rem solid var(--ink-light);
+  border-radius: var(--radius-phone);
+  overflow: hidden;
+  background: var(--ink-light);
+  box-shadow: 0 1.5rem 3rem -1rem rgb(30 31 36 / 0.35);
+  img {
+    width: 100%;
+  }
+}
+
+.store {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+}
+
+.store-soon {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3.25rem;
+  padding: 0.7rem 1.3rem;
+  border-radius: var(--radius-button);
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: 600;
+}
+
+.store-note {
+  color: var(--ink2);
+  font-size: var(--text-small);
+}
+
+.more {
+  display: inline-block;
+  margin-top: var(--space-3);
+  color: var(--pen);
+  font-weight: 600;
+}
+
+.tile-sky {
+  --tile: var(--sky);
+}
+.tile-butter {
+  --tile: var(--butter);
+}
+.tile-mint {
+  --tile: var(--mint);
+}
+.tile-peach {
+  --tile: var(--peach);
+}
+
+main > section {
+  position: relative;
+  overflow: clip;
+}
+
+.lead,
+.people-text p,
+.pick-text p,
+.stats-body p {
+  color: var(--ink2);
+  font-size: clamp(1.1rem, 1rem + 0.4vw, 1.3rem);
+  max-width: var(--width-text);
+}
+
+/* Hero: a huge headline split across the top, the video slot in the middle, the small print below. */
+
+.hero {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: var(--space-4);
+  min-height: 100svh;
+  padding: calc(var(--space-5) + 1.5rem) var(--gutter) var(--space-4);
+}
+
+.hero-title {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--space-4);
+  font-size: var(--text-hero);
+  line-height: 1;
+  letter-spacing: -0.035em;
+  .hero-b {
+    text-align: end;
+    margin-inline-start: auto;
+  }
+}
+
+.video-slot {
+  justify-self: center;
+  align-self: center;
+  /* As wide as fits under the headline and above the small print. */
+  width: min(100%, 48rem, (100svh - 24rem) * 16 / 9);
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-card);
+  background:
+    radial-gradient(
+      circle at 20% 25%,
+      color-mix(in srgb, var(--sky) 90%, transparent),
+      transparent 55%
+    ),
+    radial-gradient(
+      circle at 85% 30%,
+      color-mix(in srgb, var(--peach) 90%, transparent),
+      transparent 55%
+    ),
+    radial-gradient(
+      circle at 55% 95%,
+      color-mix(in srgb, var(--butter) 90%, transparent),
+      transparent 60%
+    ),
+    var(--paper);
+  border: 1px solid var(--hair);
+  display: grid;
+  place-items: center;
+  img {
+    width: 4.5rem;
+    border-radius: 1.1rem;
+    box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 0.12);
+  }
+}
+
+.hero-foot {
+  display: grid;
+  gap: var(--space-3);
+  align-items: end;
+  @media (min-width: 56rem) {
+    grid-template-columns: 1fr auto 1fr;
+    .store {
+      justify-content: end;
+    }
+  }
+}
+
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+  li {
+    counter-increment: step;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.55rem 1rem 0.55rem 0.6rem;
+    border-radius: var(--radius-button);
+    background: var(--tile);
+    color: var(--on-pastel);
+    font-weight: 600;
+    &::before {
+      content: counter(step);
+      display: grid;
+      place-items: center;
+      width: 1.7rem;
+      height: 1.7rem;
+      border-radius: 50%;
+      background: var(--paper-light);
+      font-family: var(--font-heading);
+      font-size: 0.95rem;
+    }
+    &:nth-child(1) {
+      --tile: var(--sky);
+    }
+    &:nth-child(2) {
+      --tile: var(--butter);
+    }
+    &:nth-child(3) {
+      --tile: var(--mint);
+    }
+  }
+}
+
+/* People: tilted rows of app screens beside the words. */
+
+.people {
+  display: grid;
+  align-items: center;
+  min-height: 100svh;
+}
+
+.rows {
+  display: grid;
+  align-content: center;
+  gap: 1.5rem;
+  height: 70svh;
+  overflow: clip;
+  @media (min-width: 56rem) {
+    position: absolute;
+    inset: 0 42% 0 0;
+    height: auto;
+  }
+  .row {
+    rotate: -12deg;
+  }
+}
+
+.row {
+  --phone-width: 12rem;
+  display: flex;
+  gap: 1.25rem;
+  width: max-content;
+  &[data-row="right"] {
+    margin-inline-start: -10rem;
+  }
+}
+
+.people-text {
+  padding: var(--space-4) var(--gutter);
+  @media (min-width: 56rem) {
+    margin-inline-start: 58%;
+  }
+  p {
+    margin-top: var(--space-2);
+  }
+}
+
+/* Pick: the app's ring of people, which spins and lands on one, as in Reveal. */
+
+.pick-stage {
+  display: grid;
+  gap: var(--space-4);
+  align-items: center;
+  justify-items: center;
+  min-height: 100svh;
+  padding: var(--space-section) var(--gutter);
+  @media (min-width: 64rem) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: var(--space-5);
+    justify-items: start;
+  }
+}
+
+.pick-text p {
+  margin-top: var(--space-2);
+}
+
+.ring {
+  --size: clamp(16rem, 34vw, 28rem);
+  --spin: 0deg;
+  position: relative;
+  width: var(--size);
+  height: var(--size);
+  ol {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    rotate: var(--spin);
+  }
+  .avatar {
+    --at: calc(var(--i) * 60deg);
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 22%;
+    aspect-ratio: 1;
+    margin: -11% 0 0 -11%;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--tile);
+    color: var(--on-pastel);
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: calc(var(--size) * 0.08);
+    transform: rotate(var(--at)) translate(calc(var(--size) * 0.38))
+      rotate(calc(-1 * var(--at) - var(--spin)));
+    transition:
+      scale 0.3s var(--ease-out),
+      box-shadow 0.3s;
+    svg {
+      width: 45%;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+    }
+    &.is-on {
+      scale: 1.3;
+      box-shadow: 0 0 0 0.25rem var(--pen);
+    }
+  }
+  li:nth-child(1) {
+    --i: 0;
+  }
+  li:nth-child(2) {
+    --i: 1;
+  }
+  li:nth-child(3) {
+    --i: 2;
+  }
+  li:nth-child(4) {
+    --i: 3;
+  }
+  li:nth-child(5) {
+    --i: 4;
+  }
+  li:nth-child(6) {
+    --i: 5;
+  }
+}
+
+.ring-centre {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 26%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+/* Reminders: a giant heading slides across, then the two halves of the sentence. */
+
+.reminders {
+  padding-block: var(--space-section);
+}
+
+.reminders-title {
+  padding-inline: var(--gutter);
+  font-size: clamp(3.2rem, 12vw, 12rem);
+  line-height: 1.3;
+  letter-spacing: -0.035em;
+}
+
+.reminders-body {
+  display: grid;
+  gap: var(--space-5);
+  align-items: center;
+  padding: var(--space-5) var(--gutter) 0;
+  @media (min-width: 56rem) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.duo {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: var(--text-big);
+  line-height: 1.3;
+  span {
+    display: block;
+  }
+  span + span {
+    margin-top: var(--space-3);
+    margin-inline-start: 18%;
+    color: var(--ink2);
+  }
+}
+
+.reminders-shots {
+  display: flex;
+  justify-content: center;
+  .phone + .phone {
+    margin-inline-start: -3rem;
+    margin-top: 5rem;
+    rotate: 5deg;
+  }
+  .phone:first-child {
+    rotate: -4deg;
+  }
+}
+
+/* Say hi: the phone stays while the two sentences light up in turn. */
+
+.say-hi-stage {
+  display: grid;
+  gap: var(--space-4);
+  align-items: center;
+  justify-items: center;
+  min-height: 100svh;
+  padding: var(--space-section) var(--gutter);
+  @media (min-width: 56rem) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.beats {
+  margin-top: var(--space-4);
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: var(--text-big);
+  line-height: 1.3;
+  .beat {
+    display: block;
+    transition: opacity 0.4s;
+  }
+  .beat + .beat {
+    margin-top: var(--space-3);
+  }
+  .beat.is-dim {
+    opacity: 0.25;
+  }
+}
+
+/* Stats: a statement in big staggered words, then a moving row of screens. */
+
+.stats {
+  padding: var(--space-section) var(--gutter);
+}
+
+.statement {
+  font-size: var(--text-hero);
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+  > span {
+    display: block;
+  }
+  .statement-b {
+    text-align: end;
+  }
+}
+
+.stats-body {
+  display: grid;
+  gap: var(--space-4);
+  align-items: center;
+  margin-top: var(--space-5);
+  @media (min-width: 56rem) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.stats-drawing img {
+  width: min(100%, 26rem);
+  margin-inline: auto;
+}
+
+.stats-row {
+  margin-top: var(--space-5);
+}
+
+/* Private: a mint card that opens out to the full width. */
+
+.private-panel {
+  display: grid;
+  gap: var(--space-5);
+  align-items: center;
+  padding: var(--space-section) var(--gutter);
+  background: var(--mint);
+  color: var(--on-pastel);
+  @media (min-width: 56rem) {
+    grid-template-columns: 1fr 1fr;
+  }
+  p {
+    margin-top: var(--space-2);
+    max-width: var(--width-text);
+    font-size: clamp(1.1rem, 1rem + 0.4vw, 1.3rem);
+  }
+  .more {
+    color: inherit;
+  }
+}
+
+.private-shots {
+  display: flex;
+  justify-content: center;
+  .phone:first-child {
+    rotate: -5deg;
+  }
+  .phone + .phone {
+    margin-inline-start: -4rem;
+    margin-top: 6rem;
+    rotate: 4deg;
+  }
+}
+
+/* Closing call and the note from Romit */
+
+.closing {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+  padding: var(--space-section) var(--gutter) 0;
+  text-align: center;
+}
+
+.closing-title {
+  font-size: clamp(2.6rem, 1rem + 6vw, 7rem);
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  max-width: 16ch;
+}
+
+.closing-drawing {
+  width: min(100%, 30rem);
+  img {
+    width: 100%;
+  }
+}
+
+.note {
+  padding: var(--space-section) var(--gutter) 0;
+  .card {
+    max-width: 40rem;
+    margin-inline: auto;
+    padding: var(--space-4);
+    border-radius: var(--radius-card);
+    background: var(--paper);
+    border: 1px solid var(--hair);
+  }
+  h2 {
+    font-size: var(--text-h3);
+  }
+  p {
+    margin-top: var(--space-2);
+    color: var(--ink2);
+  }
+  .signature {
+    font-family: var(--font-pen);
+    font-size: 2.2rem;
+    color: var(--pen);
+    rotate: -3deg;
+    width: fit-content;
+  }
+}
+
+/* Motion: until the motion script runs, the hero waits hidden on large screens, and shows
+   anyway after 3 seconds if the script never comes. Phones show it at once for speed. */
+
+@media (min-width: 56rem) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  :root:not(.motion) :is(.hero-title, .hero .video-slot, .hero-foot) {
+    opacity: 0;
+    animation: show-anyway 0s 3s forwards;
+  }
+}
+
+@keyframes show-anyway {
+  to {
+    opacity: 1;
+  }
+}
+
+/* While a heading slides across, it stays on one line. */
+.reminders-title.is-sliding {
+  white-space: nowrap;
+  width: max-content;
+}
+
+/* Long text pages: privacy policy and 404 */
+
+.prose {
+  max-width: 44rem;
+  padding-block: var(--space-4) 0;
+  h1 {
+    font-size: clamp(2.4rem, 1.8rem + 3vw, 3.8rem);
+  }
+  h2 {
+    font-size: var(--text-h3);
+    margin-top: var(--space-5);
+  }
+  p,
+  ul {
+    margin-top: var(--space-2);
+    color: var(--ink2);
+  }
+  ul {
+    padding-left: 1.25rem;
+  }
+  li + li {
+    margin-top: 0.4rem;
+  }
+  strong {
+    color: var(--ink);
+  }
+  .updated {
+    margin-top: var(--space-2);
+  }
+}
+
+.in-short {
+  margin-top: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--mint);
+  color: var(--on-pastel);
+  h2 {
+    margin-top: 0;
+  }
+  ul {
+    color: var(--on-pastel);
+  }
+}
+
+/* Pen marks: drawn in pen blue around or under ~words~, drawing themselves in once seen. */
+
+.pen {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.pen-mark {
+  position: absolute;
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+  stroke: var(--pen);
+  stroke-width: 3px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  max-width: none;
+  path {
+    vector-effect: non-scaling-stroke;
+  }
+}
+
+.pen-circle {
+  /* Room for the circle, so the words beside keep their distance, as in the app. */
+  margin-inline: 0.4em;
+}
+
+/* Taller lines, so a circle on a new line keeps clear of the line above. */
+:is(h1, h2):has(.pen-circle) {
+  line-height: 1.35;
+}
+
+.pen-circle .pen-mark {
+  inset: -0.3em -0.45em -0.25em;
+  width: calc(100% + 0.9em);
+  height: calc(100% + 0.55em);
+}
+
+.pen-underline .pen-mark {
+  left: 0;
+  bottom: -0.18em;
+  width: 100%;
+  height: 0.3em;
+}
+
+/* main.ts sets --length to each mark's length on screen; until then the mark stays hidden.
+   With scripting off or reduced motion, the mark simply shows. */
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .pen-mark path {
+    /* One dash longer than any mark, moved along until the whole mark shows. */
+    stroke-dasharray: 4000px;
+    stroke-dashoffset: var(--length, 4000px);
+  }
+  .pen.is-drawn .pen-mark path {
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 0.8s var(--ease-out) 0.25s;
+  }
+}
+
+/* The hero's mark waits for the headline to arrive. */
+.hero .pen.is-drawn .pen-mark path {
+  transition-delay: 1.3s;
+}

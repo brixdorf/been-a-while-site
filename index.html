@@ -1,0 +1,1496 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Been a While</title>
+    <meta
+      name="description"
+      content="A small Android app that picks one person you care about and reminds you to reach out."
+    />
+    <link rel="canonical" href="https://beenawhile.romitraj.dev/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Been a While" />
+    <meta
+      property="og:description"
+      content="A small Android app that picks one person you care about and reminds you to reach out."
+    />
+    <meta property="og:url" content="https://beenawhile.romitraj.dev/" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f5f1" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1a1718" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link
+      rel="preload"
+      href="./src/fonts/quicksand.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="preload" href="./src/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="./src/style.css" />
+    <script type="module" src="./src/main.ts"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <a class="brand" href="/"
+        ><img src="./src/images/icon.svg" alt="" width="36" height="36" />Been a While</a
+      >
+    </header>
+    <main id="main">
+      <section class="hero">
+        <h1 class="hero-title">
+          <span class="hero-a" data-split>Been a while?</span>
+          <span class="hero-b" data-split>~Make the call.~</span>
+        </h1>
+        <div class="video-slot" aria-hidden="true">
+          <img src="./src/images/icon.svg" alt="" width="72" height="72" />
+        </div>
+        <div class="hero-foot">
+          <p class="lead" data-rise>
+            A small Android app that picks one person you care about and reminds you to reach out.
+          </p>
+          <ol class="steps" data-rise>
+            <li>Pick your people.</li>
+            <li>Get a gentle nudge.</li>
+            <li>Call them.</li>
+          </ol>
+          <div class="store" data-rise>
+            <p class="store-soon">Coming soon on Google Play</p>
+            <p class="store-note">Free. No ads. No account.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="people">
+        <div class="rows" aria-hidden="true">
+          <div class="row" data-row="left">
+            <div class="phone">
+              <picture>
+                <source
+                  media="(prefers-color-scheme: dark)"
+                  type="image/avif"
+                  srcset="
+                    ./src/images/setup-welcome-dark-300.avif 300w,
+                    ./src/images/setup-welcome-dark-600.avif 600w
+                  "
+                  sizes="12rem"
+                />
+                <source
+                  media="(prefers-color-scheme: dark)"
+                  srcset="
+                    ./src/images/setup-welcome-dark-300.png 300w,
+                    ./src/images/setup-welcome-dark-600.png 600w
+                  "
+                  sizes="12rem"
+                />
+                <source
+                  type="image/avif"
+                  srcset="
+                    ./src/images/setup-welcome-light-300.avif 300w,
+                    ./src/images/setup-welcome-light-600.avif 600w
+                  "
+                  sizes="12rem"
+                />
+                <img
+                  src="./src/images/setup-welcome-light-300.png"
+                  srcset="
+                    ./src/images/setup-welcome-light-300.png 300w,
+                    ./src/images/setup-welcome-light-600.png 600w
+                  "
+                  sizes="12rem"
+                  width="300"
+                  height="650"
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
+              </picture>
+            </div>
+            <div class="phone">
+              <picture>
+                <source
+                  media="(prefers-color-scheme: dark)"
+                  type="image/avif"
+                  srcset="
+                    ./src/images/setup-picker-dark-300.avif 300w,
+                    ./src/images/setup-picker-dark-600.avif 600w
+                  "
+                  sizes="12rem"
+                />
+                <source
+                  media="(prefers-color-scheme: dark)"
+                  srcset="
+                    ./src/images/setup-picker-dark-300.png 300w,
+                    ./src/images/setup-picker-dark-600.png 600w
+                  "
+                  sizes="12rem"
+                />
+                <source
+                  type="image/avif"
+                  srcset="
+                    ./src/images/setup-picker-light-300.avif 300w,
+                    ./src/images/setup-picker-light-600.avif 600w
+                  "
+                  sizes="12rem"
+                />
+                <img
+                  src="./src/images/setup-picker-light-300.png"
+                  srcset="
+                    ./src/images/setup-picker-light-300.png 300w,
+                    ./src/images/setup-picker-light-600.png 600w
+                  "
+                  sizes="12rem"
+                  width="300"
+                  height="650"
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
+              </picture>
+            </div>
+            <div class="phone">
+              <picture>
+                <source
+                  media="(prefers-color-scheme: dark)"
+                  type="image/avif"
+                  srcset="
+                    ./src/images/people-list-dark-300.avif 300w,
+                    ./src/images/people-list-dark-600.avif 600w
+                  "
+                  sizes="12rem"
+                />
+                <source
+                  media="(prefers-color-scheme: dark)"
+                  srcset="
+                    ./src/images/people-list-dark-300.png 300w,
+                    ./src/images/people-list-dark-600.png 600w
+                  "
+                  sizes="12rem"
+                />
+                <source
+                  type="image/avif"
+                  srcset="
+                    ./src/images/people-list-light-300.avif 300w,
+                    ./src/images/people-list-light-600.avif 600w
+                  "
+                  sizes="12rem"
+                />
+                <img
+                  src="./src/images/people-list-light-300.png"
+                  srcset="
+                    ./src/images/people-list-light-300.png 300w,
+                    ./src/images/people-list-light-600.png 600w
+                  "
+                  sizes="12rem"
+                  width="300"
+                  height="650"
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
+              </picture>
+            </div>
+            <div class="phone">
+              <picture>
+                <source
+                  media="(prefers-color-scheme: dark)"
+                  type="image/avif"
+                  srcset="
+                    ./src/images/today-idle-dark-300.avif 300w,
+                    ./src/images/today-idle-dark-600.avif 600w
+                  "
+                  sizes="12rem"
+                />
+                <source
+                  media="(prefers-color-scheme: dark)"
+                  srcset="
+                    ./src/images/today-idle-dark-300.png 300w,
+                    ./src/images/today-idle-dark-600.png 600w
+                  "
+                  sizes="12rem"
+                />
+                <source
+                  type="image/avif"
+                  srcset="
+                    ./src/images/today-idle-light-300.avif 300w,
+                    ./src/images/today-idle-light-600.avif 600w
+                  "
+                  sizes="12rem"
+                />
+                <img
+                  src="./src/images/today-idle-light-300.png"
+                  srcset="
+                    ./src/images/today-idle-light-300.png 300w,
+                    ./src/images/today-idle-light-600.png 600w
+                  "
+                  sizes="12rem"
+                  width="300"
+                  height="650"
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
+              </picture>
+            </div>
+            <div class="phone">
+              <picture>
+                <source
+                  media="(prefers-color-scheme: dark)"
+                  type="image/avif"
+                  srcset="
+                    ./src/images/person-dark-300.avif 300w,
+                    ./src/images/person-dark-600.avif 600w
+                  "
+                  sizes="12rem"
+                />
+                <source
+                  media="(prefers-color-scheme: dark)"
+                  srcset="
+                    ./src/images/person-dark-300.png 300w,
+                    ./src/images/person-dark-600.png 600w
+                  "
+                  sizes="12rem"
+                />
+                <source
+                  type="image/avif"
+                  srcset="
+                    ./src/images/person-light-300.avif 300w,
+                    ./src/images/person-light-600.avif 600w
+                  "
+                  sizes="12rem"
+                />
+                <img
+                  src="./src/images/person-light-300.png"
+                  srcset="
+                    ./src/images/person-light-300.png 300w,
+                    ./src/images/person-light-600.png 600w
+                  "
+                  sizes="12rem"
+                  width="300"
+                  height="650"
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
+              </picture>
+            </div>
+            <div class="phone">
+              <picture>
+                <source
+                  media="(prefers-color-scheme: dark)"
+                  type="image/avif"
+                  srcset="
+                    ./src/images/stats-month-dark-300.avif 300w,
+                    ./src/images/stats-month-dark-600.avif 600w
+                  "
+                  sizes="12rem"
+                />
+                <source
+                  media="(prefers-color-scheme: dark)"
+                  srcset="
+                    ./src/images/stats-month-dark-300.png 300w,
+                    ./src/images/stats-month-dark-600.png 600w
+                  "
+                  sizes="12rem"
+                />
+                <source
+                  type="image/avif"
+                  srcset="
+                    ./src/images/stats-month-light-300.avif 300w,
+                    ./src/images/stats-month-light-600.avif 600w
+                  "
+                  sizes="12rem"
+                />
+                <img
+                  src="./src/images/stats-month-light-300.png"
+                  srcset="
+                    ./src/images/stats-month-light-300.png 300w,
+                    ./src/images/stats-month-light-600.png 600w
+                  "
+                  sizes="12rem"
+                  width="300"
+                  height="650"
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
+              </picture>
+            </div>
+          </div>
+          <div class="row" data-row="right">
+            <div class="phone">
+              <picture>
+                <source
+                  media="(prefers-color-scheme: dark)"
+                  type="image/avif"
+                  srcset="
+                    ./src/images/milestone-dark-300.avif 300w,
+                    ./src/images/milestone-dark-600.avif 600w
+                  "
+                  sizes="12rem"
+                />
+                <source
+                  media="(prefers-color-scheme: dark)"
+                  srcset="
+                    ./src/images/milestone-dark-300.png 300w,
+                    ./src/images/milestone-dark-600.png 600w
+                  "
+                  sizes="12rem"
+                />
+                <source
+                  type="image/avif"
+                  srcset="
+                    ./src/images/milestone-light-300.avif 300w,
+                    ./src/images/milestone-light-600.avif 600w
+                  "
+                  sizes="12rem"
+                />
+                <img
+                  src="./src/images/milestone-light-300.png"
+                  srcset="
+                    ./src/images/milestone-light-300.png 300w,
+                    ./src/images/milestone-light-600.png 600w
+                  "
+                  sizes="12rem"
+                  width="300"
+                  height="650"
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
+              </picture>
+            </div>
+            <div class="phone">
+              <picture>
+                <source
+                  media="(prefers-color-scheme: dark)"
+                  type="image/avif"
+                  srcset="
+                    ./src/images/setup-contacts-dark-300.avif 300w,
+                    ./src/images/setup-contacts-dark-600.avif 600w
+                  "
+                  sizes="12rem"
+                />
+                <source
+                  media="(prefers-color-scheme: dark)"
+                  srcset="
+                    ./src/images/setup-contacts-dark-300.png 300w,
+                    ./src/images/setup-contacts-dark-600.png 600w
+                  "
+                  sizes="12rem"
+                />
+                <source
+                  type="image/avif"
+                  srcset="
+                    ./src/images/setup-contacts-light-300.avif 300w,
+                    ./src/images/setup-contacts-light-600.avif 600w
+                  "
+                  sizes="12rem"
+                />
+                <img
+                  src="./src/images/setup-contacts-light-300.png"
+                  srcset="
+                    ./src/images/setup-contacts-light-300.png 300w,
+                    ./src/images/setup-contacts-light-600.png 600w
+                  "
+                  sizes="12rem"
+                  width="300"
+                  height="650"
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
+              </picture>
+            </div>
+            <div class="phone">
+              <picture>
+                <source
+                  media="(prefers-color-scheme: dark)"
+                  type="image/avif"
+                  srcset="
+                    ./src/images/settings-your-times-dark-300.avif 300w,
+                    ./src/images/settings-your-times-dark-600.avif 600w
+                  "
+                  sizes="12rem"
+                />
+                <source
+                  media="(prefers-color-scheme: dark)"
+                  srcset="
+                    ./src/images/settings-your-times-dark-300.png 300w,
+                    ./src/images/settings-your-times-dark-600.png 600w
+                  "
+                  sizes="12rem"
+                />
+                <source
+                  type="image/avif"
+                  srcset="
+                    ./src/images/settings-your-times-light-300.avif 300w,
+                    ./src/images/settings-your-times-light-600.avif 600w
+                  "
+                  sizes="12rem"
+                />
+                <img
+                  src="./src/images/settings-your-times-light-300.png"
+                  srcset="
+                    ./src/images/settings-your-times-light-300.png 300w,
+                    ./src/images/settings-your-times-light-600.png 600w
+                  "
+                  sizes="12rem"
+                  width="300"
+                  height="650"
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
+              </picture>
+            </div>
+            <div class="phone">
+              <picture>
+                <source
+                  media="(prefers-color-scheme: dark)"
+                  type="image/avif"
+                  srcset="
+                    ./src/images/setup-reminders-surprise-dark-300.avif 300w,
+                    ./src/images/setup-reminders-surprise-dark-600.avif 600w
+                  "
+                  sizes="12rem"
+                />
+                <source
+                  media="(prefers-color-scheme: dark)"
+                  srcset="
+                    ./src/images/setup-reminders-surprise-dark-300.png 300w,
+                    ./src/images/setup-reminders-surprise-dark-600.png 600w
+                  "
+                  sizes="12rem"
+                />
+                <source
+                  type="image/avif"
+                  srcset="
+                    ./src/images/setup-reminders-surprise-light-300.avif 300w,
+                    ./src/images/setup-reminders-surprise-light-600.avif 600w
+                  "
+                  sizes="12rem"
+                />
+                <img
+                  src="./src/images/setup-reminders-surprise-light-300.png"
+                  srcset="
+                    ./src/images/setup-reminders-surprise-light-300.png 300w,
+                    ./src/images/setup-reminders-surprise-light-600.png 600w
+                  "
+                  sizes="12rem"
+                  width="300"
+                  height="650"
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
+              </picture>
+            </div>
+            <div class="phone">
+              <picture>
+                <source
+                  media="(prefers-color-scheme: dark)"
+                  type="image/avif"
+                  srcset="
+                    ./src/images/privacy-dark-300.avif 300w,
+                    ./src/images/privacy-dark-600.avif 600w
+                  "
+                  sizes="12rem"
+                />
+                <source
+                  media="(prefers-color-scheme: dark)"
+                  srcset="
+                    ./src/images/privacy-dark-300.png 300w,
+                    ./src/images/privacy-dark-600.png 600w
+                  "
+                  sizes="12rem"
+                />
+                <source
+                  type="image/avif"
+                  srcset="
+                    ./src/images/privacy-light-300.avif 300w,
+                    ./src/images/privacy-light-600.avif 600w
+                  "
+                  sizes="12rem"
+                />
+                <img
+                  src="./src/images/privacy-light-300.png"
+                  srcset="
+                    ./src/images/privacy-light-300.png 300w,
+                    ./src/images/privacy-light-600.png 600w
+                  "
+                  sizes="12rem"
+                  width="300"
+                  height="650"
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
+              </picture>
+            </div>
+            <div class="phone">
+              <picture>
+                <source
+                  media="(prefers-color-scheme: dark)"
+                  type="image/avif"
+                  srcset="
+                    ./src/images/setup-notifications-dark-300.avif 300w,
+                    ./src/images/setup-notifications-dark-600.avif 600w
+                  "
+                  sizes="12rem"
+                />
+                <source
+                  media="(prefers-color-scheme: dark)"
+                  srcset="
+                    ./src/images/setup-notifications-dark-300.png 300w,
+                    ./src/images/setup-notifications-dark-600.png 600w
+                  "
+                  sizes="12rem"
+                />
+                <source
+                  type="image/avif"
+                  srcset="
+                    ./src/images/setup-notifications-light-300.avif 300w,
+                    ./src/images/setup-notifications-light-600.avif 600w
+                  "
+                  sizes="12rem"
+                />
+                <img
+                  src="./src/images/setup-notifications-light-300.png"
+                  srcset="
+                    ./src/images/setup-notifications-light-300.png 300w,
+                    ./src/images/setup-notifications-light-600.png 600w
+                  "
+                  sizes="12rem"
+                  width="300"
+                  height="650"
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
+              </picture>
+            </div>
+          </div>
+          <div class="row" data-row="left">
+            <div class="phone">
+              <picture>
+                <source
+                  media="(prefers-color-scheme: dark)"
+                  type="image/avif"
+                  srcset="
+                    ./src/images/people-list-dark-300.avif 300w,
+                    ./src/images/people-list-dark-600.avif 600w
+                  "
+                  sizes="12rem"
+                />
+                <source
+                  media="(prefers-color-scheme: dark)"
+                  srcset="
+                    ./src/images/people-list-dark-300.png 300w,
+                    ./src/images/people-list-dark-600.png 600w
+                  "
+                  sizes="12rem"
+                />
+                <source
+                  type="image/avif"
+                  srcset="
+                    ./src/images/people-list-light-300.avif 300w,
+                    ./src/images/people-list-light-600.avif 600w
+                  "
+                  sizes="12rem"
+                />
+                <img
+                  src="./src/images/people-list-light-300.png"
+                  srcset="
+                    ./src/images/people-list-light-300.png 300w,
+                    ./src/images/people-list-light-600.png 600w
+                  "
+                  sizes="12rem"
+                  width="300"
+                  height="650"
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
+              </picture>
+            </div>
+            <div class="phone">
+              <picture>
+                <source
+                  media="(prefers-color-scheme: dark)"
+                  type="image/avif"
+                  srcset="
+                    ./src/images/stats-month-dark-300.avif 300w,
+                    ./src/images/stats-month-dark-600.avif 600w
+                  "
+                  sizes="12rem"
+                />
+                <source
+                  media="(prefers-color-scheme: dark)"
+                  srcset="
+                    ./src/images/stats-month-dark-300.png 300w,
+                    ./src/images/stats-month-dark-600.png 600w
+                  "
+                  sizes="12rem"
+                />
+                <source
+                  type="image/avif"
+                  srcset="
+                    ./src/images/stats-month-light-300.avif 300w,
+                    ./src/images/stats-month-light-600.avif 600w
+                  "
+                  sizes="12rem"
+                />
+                <img
+                  src="./src/images/stats-month-light-300.png"
+                  srcset="
+                    ./src/images/stats-month-light-300.png 300w,
+                    ./src/images/stats-month-light-600.png 600w
+                  "
+                  sizes="12rem"
+                  width="300"
+                  height="650"
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
+              </picture>
+            </div>
+            <div class="phone">
+              <picture>
+                <source
+                  media="(prefers-color-scheme: dark)"
+                  type="image/avif"
+                  srcset="
+                    ./src/images/setup-welcome-dark-300.avif 300w,
+                    ./src/images/setup-welcome-dark-600.avif 600w
+                  "
+                  sizes="12rem"
+                />
+                <source
+                  media="(prefers-color-scheme: dark)"
+                  srcset="
+                    ./src/images/setup-welcome-dark-300.png 300w,
+                    ./src/images/setup-welcome-dark-600.png 600w
+                  "
+                  sizes="12rem"
+                />
+                <source
+                  type="image/avif"
+                  srcset="
+                    ./src/images/setup-welcome-light-300.avif 300w,
+                    ./src/images/setup-welcome-light-600.avif 600w
+                  "
+                  sizes="12rem"
+                />
+                <img
+                  src="./src/images/setup-welcome-light-300.png"
+                  srcset="
+                    ./src/images/setup-welcome-light-300.png 300w,
+                    ./src/images/setup-welcome-light-600.png 600w
+                  "
+                  sizes="12rem"
+                  width="300"
+                  height="650"
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
+              </picture>
+            </div>
+            <div class="phone">
+              <picture>
+                <source
+                  media="(prefers-color-scheme: dark)"
+                  type="image/avif"
+                  srcset="
+                    ./src/images/person-dark-300.avif 300w,
+                    ./src/images/person-dark-600.avif 600w
+                  "
+                  sizes="12rem"
+                />
+                <source
+                  media="(prefers-color-scheme: dark)"
+                  srcset="
+                    ./src/images/person-dark-300.png 300w,
+                    ./src/images/person-dark-600.png 600w
+                  "
+                  sizes="12rem"
+                />
+                <source
+                  type="image/avif"
+                  srcset="
+                    ./src/images/person-light-300.avif 300w,
+                    ./src/images/person-light-600.avif 600w
+                  "
+                  sizes="12rem"
+                />
+                <img
+                  src="./src/images/person-light-300.png"
+                  srcset="
+                    ./src/images/person-light-300.png 300w,
+                    ./src/images/person-light-600.png 600w
+                  "
+                  sizes="12rem"
+                  width="300"
+                  height="650"
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
+              </picture>
+            </div>
+            <div class="phone">
+              <picture>
+                <source
+                  media="(prefers-color-scheme: dark)"
+                  type="image/avif"
+                  srcset="
+                    ./src/images/milestone-dark-300.avif 300w,
+                    ./src/images/milestone-dark-600.avif 600w
+                  "
+                  sizes="12rem"
+                />
+                <source
+                  media="(prefers-color-scheme: dark)"
+                  srcset="
+                    ./src/images/milestone-dark-300.png 300w,
+                    ./src/images/milestone-dark-600.png 600w
+                  "
+                  sizes="12rem"
+                />
+                <source
+                  type="image/avif"
+                  srcset="
+                    ./src/images/milestone-light-300.avif 300w,
+                    ./src/images/milestone-light-600.avif 600w
+                  "
+                  sizes="12rem"
+                />
+                <img
+                  src="./src/images/milestone-light-300.png"
+                  srcset="
+                    ./src/images/milestone-light-300.png 300w,
+                    ./src/images/milestone-light-600.png 600w
+                  "
+                  sizes="12rem"
+                  width="300"
+                  height="650"
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
+              </picture>
+            </div>
+            <div class="phone">
+              <picture>
+                <source
+                  media="(prefers-color-scheme: dark)"
+                  type="image/avif"
+                  srcset="
+                    ./src/images/today-idle-dark-300.avif 300w,
+                    ./src/images/today-idle-dark-600.avif 600w
+                  "
+                  sizes="12rem"
+                />
+                <source
+                  media="(prefers-color-scheme: dark)"
+                  srcset="
+                    ./src/images/today-idle-dark-300.png 300w,
+                    ./src/images/today-idle-dark-600.png 600w
+                  "
+                  sizes="12rem"
+                />
+                <source
+                  type="image/avif"
+                  srcset="
+                    ./src/images/today-idle-light-300.avif 300w,
+                    ./src/images/today-idle-light-600.avif 600w
+                  "
+                  sizes="12rem"
+                />
+                <img
+                  src="./src/images/today-idle-light-300.png"
+                  srcset="
+                    ./src/images/today-idle-light-300.png 300w,
+                    ./src/images/today-idle-light-600.png 600w
+                  "
+                  sizes="12rem"
+                  width="300"
+                  height="650"
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
+              </picture>
+            </div>
+          </div>
+        </div>
+        <div class="people-text">
+          <h2 data-lines>Start with your people</h2>
+          <p data-rise>
+            Choose them from your contacts, or add them one by one. 7 to 10 is a good start.
+          </p>
+        </div>
+      </section>
+
+      <section class="pick">
+        <div class="pick-stage">
+          <div class="ring" aria-hidden="true">
+            <ol>
+              <li class="avatar tile-sky">M</li>
+              <li class="avatar tile-mint">P</li>
+              <li class="avatar tile-butter is-on">A</li>
+              <li class="avatar tile-peach">R</li>
+              <li class="avatar tile-sky">S</li>
+              <li class="avatar tile-mint">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="8" r="4" />
+                  <path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5" />
+                </svg>
+              </li>
+            </ol>
+            <span class="ring-centre"></span>
+          </div>
+          <div class="pick-text">
+            <h2 data-lines>Let the app ~pick~</h2>
+            <p data-rise>
+              When it's time, tap Reveal. One name shows up. That's who you call today. Not feeling
+              it? Pick someone else.
+            </p>
+          </div>
+          <div class="phone">
+            <picture>
+              <source
+                media="(prefers-color-scheme: dark)"
+                type="image/avif"
+                srcset="
+                  ./src/images/today-idle-dark-300.avif 300w,
+                  ./src/images/today-idle-dark-600.avif 600w
+                "
+                sizes="(min-width: 56rem) 300px, 60vw"
+              />
+              <source
+                media="(prefers-color-scheme: dark)"
+                srcset="
+                  ./src/images/today-idle-dark-300.png 300w,
+                  ./src/images/today-idle-dark-600.png 600w
+                "
+                sizes="(min-width: 56rem) 300px, 60vw"
+              />
+              <source
+                type="image/avif"
+                srcset="
+                  ./src/images/today-idle-light-300.avif 300w,
+                  ./src/images/today-idle-light-600.avif 600w
+                "
+                sizes="(min-width: 56rem) 300px, 60vw"
+              />
+              <img
+                src="./src/images/today-idle-light-300.png"
+                srcset="
+                  ./src/images/today-idle-light-300.png 300w,
+                  ./src/images/today-idle-light-600.png 600w
+                "
+                sizes="(min-width: 56rem) 300px, 60vw"
+                width="300"
+                height="650"
+                alt="The Today screen: Who are you gonna call today? and a Reveal button"
+                loading="lazy"
+                decoding="async"
+              />
+            </picture>
+          </div>
+        </div>
+      </section>
+
+      <section class="reminders">
+        <div class="reminders-track">
+          <h2 class="reminders-title">Reminders, ~your way~</h2>
+        </div>
+        <div class="reminders-body">
+          <p class="duo">
+            <span data-rise>Surprise me: the app picks the moment.</span>
+            <span data-rise>I choose: you set the times you're usually free.</span>
+          </p>
+          <div class="reminders-shots">
+            <div class="phone">
+              <picture>
+                <source
+                  media="(prefers-color-scheme: dark)"
+                  type="image/avif"
+                  srcset="
+                    ./src/images/setup-reminders-surprise-dark-300.avif 300w,
+                    ./src/images/setup-reminders-surprise-dark-600.avif 600w
+                  "
+                  sizes="(min-width: 56rem) 300px, 60vw"
+                />
+                <source
+                  media="(prefers-color-scheme: dark)"
+                  srcset="
+                    ./src/images/setup-reminders-surprise-dark-300.png 300w,
+                    ./src/images/setup-reminders-surprise-dark-600.png 600w
+                  "
+                  sizes="(min-width: 56rem) 300px, 60vw"
+                />
+                <source
+                  type="image/avif"
+                  srcset="
+                    ./src/images/setup-reminders-surprise-light-300.avif 300w,
+                    ./src/images/setup-reminders-surprise-light-600.avif 600w
+                  "
+                  sizes="(min-width: 56rem) 300px, 60vw"
+                />
+                <img
+                  src="./src/images/setup-reminders-surprise-light-300.png"
+                  srcset="
+                    ./src/images/setup-reminders-surprise-light-300.png 300w,
+                    ./src/images/setup-reminders-surprise-light-600.png 600w
+                  "
+                  sizes="(min-width: 56rem) 300px, 60vw"
+                  width="300"
+                  height="650"
+                  alt="The When would you like a nudge? screen, set to Surprise me"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </picture>
+            </div>
+            <div class="phone">
+              <picture>
+                <source
+                  media="(prefers-color-scheme: dark)"
+                  type="image/avif"
+                  srcset="
+                    ./src/images/settings-your-times-dark-300.avif 300w,
+                    ./src/images/settings-your-times-dark-600.avif 600w
+                  "
+                  sizes="(min-width: 56rem) 300px, 60vw"
+                />
+                <source
+                  media="(prefers-color-scheme: dark)"
+                  srcset="
+                    ./src/images/settings-your-times-dark-300.png 300w,
+                    ./src/images/settings-your-times-dark-600.png 600w
+                  "
+                  sizes="(min-width: 56rem) 300px, 60vw"
+                />
+                <source
+                  type="image/avif"
+                  srcset="
+                    ./src/images/settings-your-times-light-300.avif 300w,
+                    ./src/images/settings-your-times-light-600.avif 600w
+                  "
+                  sizes="(min-width: 56rem) 300px, 60vw"
+                />
+                <img
+                  src="./src/images/settings-your-times-light-300.png"
+                  srcset="
+                    ./src/images/settings-your-times-light-300.png 300w,
+                    ./src/images/settings-your-times-light-600.png 600w
+                  "
+                  sizes="(min-width: 56rem) 300px, 60vw"
+                  width="300"
+                  height="650"
+                  alt="The Your times screen, with reminder times to change"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </picture>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="say-hi">
+        <div class="say-hi-stage">
+          <div class="phone">
+            <picture>
+              <source
+                media="(prefers-color-scheme: dark)"
+                type="image/avif"
+                srcset="
+                  ./src/images/person-dark-300.avif 300w,
+                  ./src/images/person-dark-600.avif 600w
+                "
+                sizes="(min-width: 56rem) 300px, 60vw"
+              />
+              <source
+                media="(prefers-color-scheme: dark)"
+                srcset="
+                  ./src/images/person-dark-300.png 300w,
+                  ./src/images/person-dark-600.png 600w
+                "
+                sizes="(min-width: 56rem) 300px, 60vw"
+              />
+              <source
+                type="image/avif"
+                srcset="
+                  ./src/images/person-light-300.avif 300w,
+                  ./src/images/person-light-600.avif 600w
+                "
+                sizes="(min-width: 56rem) 300px, 60vw"
+              />
+              <img
+                src="./src/images/person-light-300.png"
+                srcset="
+                  ./src/images/person-light-300.png 300w,
+                  ./src/images/person-light-600.png 600w
+                "
+                sizes="(min-width: 56rem) 300px, 60vw"
+                width="300"
+                height="650"
+                alt="A person&#x27;s page, with buttons to call them or message them on WhatsApp"
+                loading="lazy"
+                decoding="async"
+              />
+            </picture>
+          </div>
+          <div class="say-hi-text">
+            <h2 data-lines>One tap to say hi</h2>
+            <p class="beats">
+              <span class="beat">Call or WhatsApp right from the reveal.</span>
+              <span class="beat">Tapped by mistake? Undo.</span>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="stats">
+        <h2 class="statement">
+          <span class="statement-a">Warm stats,</span> <span class="statement-b">~no streaks~</span>
+        </h2>
+        <div class="stats-body">
+          <p data-rise>
+            See how often you reached out this month, across your circle and over the year, with
+            milestones along the way. Missing a day never resets anything.
+          </p>
+          <picture class="stats-drawing">
+            <source media="(prefers-color-scheme: dark)" srcset="./src/images/milestone-dark.svg" />
+            <img
+              src="./src/images/milestone-light.svg"
+              alt=""
+              width="560"
+              height="440"
+              loading="lazy"
+              decoding="async"
+            />
+          </picture>
+        </div>
+        <div class="row stats-row" data-row="right" aria-hidden="true">
+          <div class="phone">
+            <picture>
+              <source
+                media="(prefers-color-scheme: dark)"
+                type="image/avif"
+                srcset="
+                  ./src/images/stats-month-dark-300.avif 300w,
+                  ./src/images/stats-month-dark-600.avif 600w
+                "
+                sizes="12rem"
+              />
+              <source
+                media="(prefers-color-scheme: dark)"
+                srcset="
+                  ./src/images/stats-month-dark-300.png 300w,
+                  ./src/images/stats-month-dark-600.png 600w
+                "
+                sizes="12rem"
+              />
+              <source
+                type="image/avif"
+                srcset="
+                  ./src/images/stats-month-light-300.avif 300w,
+                  ./src/images/stats-month-light-600.avif 600w
+                "
+                sizes="12rem"
+              />
+              <img
+                src="./src/images/stats-month-light-300.png"
+                srcset="
+                  ./src/images/stats-month-light-300.png 300w,
+                  ./src/images/stats-month-light-600.png 600w
+                "
+                sizes="12rem"
+                width="300"
+                height="650"
+                alt=""
+                loading="lazy"
+                decoding="async"
+              />
+            </picture>
+          </div>
+          <div class="phone">
+            <picture>
+              <source
+                media="(prefers-color-scheme: dark)"
+                type="image/avif"
+                srcset="
+                  ./src/images/milestone-dark-300.avif 300w,
+                  ./src/images/milestone-dark-600.avif 600w
+                "
+                sizes="12rem"
+              />
+              <source
+                media="(prefers-color-scheme: dark)"
+                srcset="
+                  ./src/images/milestone-dark-300.png 300w,
+                  ./src/images/milestone-dark-600.png 600w
+                "
+                sizes="12rem"
+              />
+              <source
+                type="image/avif"
+                srcset="
+                  ./src/images/milestone-light-300.avif 300w,
+                  ./src/images/milestone-light-600.avif 600w
+                "
+                sizes="12rem"
+              />
+              <img
+                src="./src/images/milestone-light-300.png"
+                srcset="
+                  ./src/images/milestone-light-300.png 300w,
+                  ./src/images/milestone-light-600.png 600w
+                "
+                sizes="12rem"
+                width="300"
+                height="650"
+                alt=""
+                loading="lazy"
+                decoding="async"
+              />
+            </picture>
+          </div>
+          <div class="phone">
+            <picture>
+              <source
+                media="(prefers-color-scheme: dark)"
+                type="image/avif"
+                srcset="
+                  ./src/images/people-list-dark-300.avif 300w,
+                  ./src/images/people-list-dark-600.avif 600w
+                "
+                sizes="12rem"
+              />
+              <source
+                media="(prefers-color-scheme: dark)"
+                srcset="
+                  ./src/images/people-list-dark-300.png 300w,
+                  ./src/images/people-list-dark-600.png 600w
+                "
+                sizes="12rem"
+              />
+              <source
+                type="image/avif"
+                srcset="
+                  ./src/images/people-list-light-300.avif 300w,
+                  ./src/images/people-list-light-600.avif 600w
+                "
+                sizes="12rem"
+              />
+              <img
+                src="./src/images/people-list-light-300.png"
+                srcset="
+                  ./src/images/people-list-light-300.png 300w,
+                  ./src/images/people-list-light-600.png 600w
+                "
+                sizes="12rem"
+                width="300"
+                height="650"
+                alt=""
+                loading="lazy"
+                decoding="async"
+              />
+            </picture>
+          </div>
+          <div class="phone">
+            <picture>
+              <source
+                media="(prefers-color-scheme: dark)"
+                type="image/avif"
+                srcset="
+                  ./src/images/stats-month-dark-300.avif 300w,
+                  ./src/images/stats-month-dark-600.avif 600w
+                "
+                sizes="12rem"
+              />
+              <source
+                media="(prefers-color-scheme: dark)"
+                srcset="
+                  ./src/images/stats-month-dark-300.png 300w,
+                  ./src/images/stats-month-dark-600.png 600w
+                "
+                sizes="12rem"
+              />
+              <source
+                type="image/avif"
+                srcset="
+                  ./src/images/stats-month-light-300.avif 300w,
+                  ./src/images/stats-month-light-600.avif 600w
+                "
+                sizes="12rem"
+              />
+              <img
+                src="./src/images/stats-month-light-300.png"
+                srcset="
+                  ./src/images/stats-month-light-300.png 300w,
+                  ./src/images/stats-month-light-600.png 600w
+                "
+                sizes="12rem"
+                width="300"
+                height="650"
+                alt=""
+                loading="lazy"
+                decoding="async"
+              />
+            </picture>
+          </div>
+          <div class="phone">
+            <picture>
+              <source
+                media="(prefers-color-scheme: dark)"
+                type="image/avif"
+                srcset="
+                  ./src/images/milestone-dark-300.avif 300w,
+                  ./src/images/milestone-dark-600.avif 600w
+                "
+                sizes="12rem"
+              />
+              <source
+                media="(prefers-color-scheme: dark)"
+                srcset="
+                  ./src/images/milestone-dark-300.png 300w,
+                  ./src/images/milestone-dark-600.png 600w
+                "
+                sizes="12rem"
+              />
+              <source
+                type="image/avif"
+                srcset="
+                  ./src/images/milestone-light-300.avif 300w,
+                  ./src/images/milestone-light-600.avif 600w
+                "
+                sizes="12rem"
+              />
+              <img
+                src="./src/images/milestone-light-300.png"
+                srcset="
+                  ./src/images/milestone-light-300.png 300w,
+                  ./src/images/milestone-light-600.png 600w
+                "
+                sizes="12rem"
+                width="300"
+                height="650"
+                alt=""
+                loading="lazy"
+                decoding="async"
+              />
+            </picture>
+          </div>
+          <div class="phone">
+            <picture>
+              <source
+                media="(prefers-color-scheme: dark)"
+                type="image/avif"
+                srcset="
+                  ./src/images/people-list-dark-300.avif 300w,
+                  ./src/images/people-list-dark-600.avif 600w
+                "
+                sizes="12rem"
+              />
+              <source
+                media="(prefers-color-scheme: dark)"
+                srcset="
+                  ./src/images/people-list-dark-300.png 300w,
+                  ./src/images/people-list-dark-600.png 600w
+                "
+                sizes="12rem"
+              />
+              <source
+                type="image/avif"
+                srcset="
+                  ./src/images/people-list-light-300.avif 300w,
+                  ./src/images/people-list-light-600.avif 600w
+                "
+                sizes="12rem"
+              />
+              <img
+                src="./src/images/people-list-light-300.png"
+                srcset="
+                  ./src/images/people-list-light-300.png 300w,
+                  ./src/images/people-list-light-600.png 600w
+                "
+                sizes="12rem"
+                width="300"
+                height="650"
+                alt=""
+                loading="lazy"
+                decoding="async"
+              />
+            </picture>
+          </div>
+        </div>
+      </section>
+
+      <section class="private">
+        <div class="private-panel">
+          <div class="private-text">
+            <h2 data-lines>Stays on ~your phone~</h2>
+            <p data-rise>
+              Your people and reach-outs never leave your phone. Your contacts are never shared.
+              Backups go only where you choose.
+            </p>
+            <a class="more" href="/privacy" data-rise>Read the privacy policy</a>
+          </div>
+          <div class="private-shots">
+            <div class="phone">
+              <picture>
+                <source
+                  media="(prefers-color-scheme: dark)"
+                  type="image/avif"
+                  srcset="
+                    ./src/images/privacy-dark-300.avif 300w,
+                    ./src/images/privacy-dark-600.avif 600w
+                  "
+                  sizes="(min-width: 56rem) 300px, 60vw"
+                />
+                <source
+                  media="(prefers-color-scheme: dark)"
+                  srcset="
+                    ./src/images/privacy-dark-300.png 300w,
+                    ./src/images/privacy-dark-600.png 600w
+                  "
+                  sizes="(min-width: 56rem) 300px, 60vw"
+                />
+                <source
+                  type="image/avif"
+                  srcset="
+                    ./src/images/privacy-light-300.avif 300w,
+                    ./src/images/privacy-light-600.avif 600w
+                  "
+                  sizes="(min-width: 56rem) 300px, 60vw"
+                />
+                <img
+                  src="./src/images/privacy-light-300.png"
+                  srcset="
+                    ./src/images/privacy-light-300.png 300w,
+                    ./src/images/privacy-light-600.png 600w
+                  "
+                  sizes="(min-width: 56rem) 300px, 60vw"
+                  width="300"
+                  height="650"
+                  alt="The app&#x27;s Privacy policy screen, In short"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </picture>
+            </div>
+            <div class="phone">
+              <picture>
+                <source
+                  media="(prefers-color-scheme: dark)"
+                  type="image/avif"
+                  srcset="
+                    ./src/images/setup-contacts-dark-300.avif 300w,
+                    ./src/images/setup-contacts-dark-600.avif 600w
+                  "
+                  sizes="(min-width: 56rem) 300px, 60vw"
+                />
+                <source
+                  media="(prefers-color-scheme: dark)"
+                  srcset="
+                    ./src/images/setup-contacts-dark-300.png 300w,
+                    ./src/images/setup-contacts-dark-600.png 600w
+                  "
+                  sizes="(min-width: 56rem) 300px, 60vw"
+                />
+                <source
+                  type="image/avif"
+                  srcset="
+                    ./src/images/setup-contacts-light-300.avif 300w,
+                    ./src/images/setup-contacts-light-600.avif 600w
+                  "
+                  sizes="(min-width: 56rem) 300px, 60vw"
+                />
+                <img
+                  src="./src/images/setup-contacts-light-300.png"
+                  srcset="
+                    ./src/images/setup-contacts-light-300.png 300w,
+                    ./src/images/setup-contacts-light-600.png 600w
+                  "
+                  sizes="(min-width: 56rem) 300px, 60vw"
+                  width="300"
+                  height="650"
+                  alt="The setup screen that says your contacts stay on your phone"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </picture>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="closing">
+        <h2 class="closing-title" data-split>Someone's been on your mind. ~Call them.~</h2>
+        <div class="store" data-rise><p class="store-soon">Coming soon on Google Play</p></div>
+        <picture class="closing-drawing">
+          <source media="(prefers-color-scheme: dark)" srcset="./src/images/welcome-dark.svg" />
+          <img
+            src="./src/images/welcome-light.svg"
+            alt=""
+            width="560"
+            height="440"
+            loading="lazy"
+            decoding="async"
+          />
+        </picture>
+      </section>
+
+      <section class="note">
+        <div class="card" data-rise>
+          <h2>A note from me</h2>
+          <p>
+            This is my first ever app, built on a small idea for a little problem I faced. I hope it
+            helps you as well.
+          </p>
+          <p class="signature">Romit</p>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <ul>
+        <li><a href="/privacy">Privacy policy</a></li>
+        <li><a href="https://github.com/brixdorf/been-a-while">Source code on GitHub</a></li>
+        <li>
+          <a class="gpl" href="https://www.gnu.org/licenses/gpl-3.0.html"
+            >Free software under GPLv3<img
+              src="./src/images/gplv3-logo.svg"
+              alt=""
+              width="72"
+              height="36"
+              loading="lazy"
+              decoding="async"
+          /></a>
+        </li>
+        <li><a href="mailto:hi@romitraj.dev">hi@romitraj.dev</a></li>
+        <li><a href="https://romitraj.dev">romitraj.dev</a></li>
+        <li>© 2026 Romit Raj Sahu</li>
+      </ul>
+      <p class="wordmark" aria-hidden="true">
+        <img
+          src="./src/images/icon.svg"
+          alt=""
+          width="160"
+          height="160"
+          loading="lazy"
+          decoding="async"
+        /><span>Been a While</span>
+      </p>
+    </footer>
+  </body>
+</html>
