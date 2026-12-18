@@ -1,0 +1,62 @@
+# Serves the built site. Railpack uses this file in place of its own, which would answer
+# unknown paths with the home page instead of a 404.
+# Based on Railpack's Node Caddyfile template. SITE_ROOT is set only for local tests.
+{
+	admin off
+	persist_config off
+	auto_https off
+
+	log {
+		format json
+	}
+
+	servers {
+		trusted_proxies static private_ranges 100.0.0.0/8
+	}
+}
+
+# Sent with every response, error pages too.
+(security_headers) {
+	header {
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+		Content-Security-Policy "default-src 'self'; img-src 'self'; style-src 'self'; script-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+		Cross-Origin-Opener-Policy "same-origin"
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+}
+
+:{$PORT:80} {
+	log {
+		format json
+	}
+
+	respond /health 200
+
+	root * "{$SITE_ROOT:/app/dist}"
+
+	encode zstd gzip
+
+	import security_headers
+
+	# Files in /assets have a hash in their name, so they can be kept for a year.
+	@hashed path /assets/*
+	header @hashed Cache-Control "public, max-age=31536000, immutable"
+	@other not path /assets/*
+	header @other Cache-Control "public, max-age=0, must-revalidate"
+
+	# /privacy answers from privacy.html, with no redirect.
+	try_files {path} {path}.html {path}/index.html
+
+	file_server {
+		hide .git .env*
+	}
+
+	handle_errors 404 {
+		import security_headers
+		rewrite * /404.html
+		file_server
+	}
+}
