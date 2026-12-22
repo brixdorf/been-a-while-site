@@ -10,22 +10,40 @@ gsap.registerPlugin(ScrollTrigger, SplitText);
 // The stroke keeps its width however the mark is stretched, so its dash is in screen pixels:
 // --length is the mark's length on screen, measured along the path.
 
+// There are only two shapes, so the points along each are found once: finding them is slow,
+// and every mark is measured in the first frame of the intro.
+const pointsAlong = new Map<string, DOMPoint[]>();
+
 function lengthOnScreen(path: SVGPathElement): number {
   const svg = path.ownerSVGElement!;
   const box = svg.viewBox.baseVal;
   const size = svg.getBoundingClientRect();
   const scaleX = size.width / box.width;
   const scaleY = size.height / box.height;
-  const total = path.getTotalLength();
+  const shape = path.getAttribute("d")!;
+  let points = pointsAlong.get(shape);
+  if (!points) {
+    const total = path.getTotalLength();
+    points = Array.from({ length: 61 }, (_, i) => path.getPointAtLength((total * i) / 60));
+    pointsAlong.set(shape, points);
+  }
   let length = 0;
-  let last = path.getPointAtLength(0);
-  for (let i = 1; i <= 60; i++) {
-    const point = path.getPointAtLength((total * i) / 60);
-    length += Math.hypot((point.x - last.x) * scaleX, (point.y - last.y) * scaleY);
-    last = point;
+  for (let i = 1; i < points.length; i++) {
+    length += Math.hypot(
+      (points[i]!.x - points[i - 1]!.x) * scaleX,
+      (points[i]!.y - points[i - 1]!.y) * scaleY,
+    );
   }
   return Math.ceil(length);
 }
+
+// Measured again whenever a mark changes size, as when the fonts arrive or the window resizes.
+const sizes = new ResizeObserver((entries) => {
+  for (const { target } of entries) {
+    const path = target.querySelector("path")!;
+    path.style.setProperty("--length", `${lengthOnScreen(path)}px`);
+  }
+});
 
 const observer = new IntersectionObserver(
   (entries) => {
@@ -40,9 +58,9 @@ const observer = new IntersectionObserver(
 );
 
 for (const mark of document.querySelectorAll(".pen")) {
-  const path = mark.querySelector("path")!;
-  path.style.setProperty("--length", `${lengthOnScreen(path)}px`);
-  observer.observe(mark);
+  sizes.observe(mark);
+  // The hero's and the statement's marks wait for their scenes below.
+  if (!mark.closest(".hero, .statement")) observer.observe(mark);
 }
 
 /* Image rows ----------------------------------------------------------------------------- */
@@ -60,6 +78,40 @@ const rows = new IntersectionObserver(
   { rootMargin: "50% 0px" },
 );
 for (const row of document.querySelectorAll("[data-row]")) rows.observe(row);
+
+/* Reminder screens ----------------------------------------------------------------------- */
+
+// Hovering, focusing or tapping the first words of a sentence pops up its screen.
+for (const word of document.querySelectorAll<HTMLButtonElement>(".pop-word")) {
+  const line = word.closest(".pop-line")!;
+  const shot = line.querySelector(".pop-shot")!;
+  const show = (open: boolean) => {
+    shot.classList.toggle("is-open", open);
+    word.setAttribute("aria-expanded", String(open));
+  };
+  let byTouch = false;
+  word.addEventListener("pointerenter", (event) => {
+    if (event.pointerType === "mouse") show(true);
+  });
+  line.addEventListener("pointerleave", (event) => {
+    if ((event as PointerEvent).pointerType === "mouse") show(false);
+  });
+  word.addEventListener("pointerdown", (event) => {
+    byTouch = event.pointerType !== "mouse";
+  });
+  word.addEventListener("click", (event) => {
+    // A mouse click keeps open what hovering opened; a tap or the keyboard turns it on and off.
+    show((event.detail > 0 && !byTouch) || !shot.classList.contains("is-open"));
+    if (shot.classList.contains("is-open")) shot.scrollIntoView({ block: "nearest" });
+  });
+  word.addEventListener("blur", () => show(false));
+  document.addEventListener("pointerdown", (event) => {
+    if (!line.contains(event.target as Node)) show(false);
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") show(false);
+  });
+}
 
 /* Home page scenes ----------------------------------------------------------------------- */
 
@@ -88,6 +140,26 @@ if (document.querySelector(".hero")) {
         return;
       }
 
+      document.documentElement.classList.add("motion");
+
+      const draw = (selector: string) => $(selector).classList.add("is-drawn");
+
+      // Handwriting: the pen strokes over the letters are drawn one after the other.
+      const write = (el: HTMLElement, seconds: number) => {
+        const strokes = [...el.querySelectorAll<SVGPathElement>("mask path")];
+        const lengths = strokes.map((stroke) => stroke.getTotalLength());
+        const total = lengths.reduce((sum, length) => sum + length, 0);
+        const writing = gsap.timeline();
+        strokes.forEach((stroke, i) =>
+          writing.to(stroke, {
+            strokeDashoffset: 0,
+            duration: (seconds * lengths[i]!) / total,
+            ease: "sine.inOut",
+          }),
+        );
+        return writing;
+      };
+
       // Words with a pen mark are never split, so the mark stays round them all; they come in
       // as one piece after the rest.
       const pens = (el: HTMLElement) => gsap.utils.toArray<HTMLElement>(".pen", el);
@@ -98,9 +170,9 @@ if (document.querySelector(".hero")) {
         gsap.from([...split.words, ...pens(heading)], {
           yPercent: 70,
           opacity: 0,
-          duration: 0.9,
+          duration: 0.7,
           ease: "power3.out",
-          stagger: 0.07,
+          stagger: 0.05,
           scrollTrigger: { trigger: heading, start: "top 85%" },
         });
       }
@@ -108,7 +180,7 @@ if (document.querySelector(".hero")) {
         gsap.from(el, {
           y: 40,
           opacity: 0,
-          duration: 0.9,
+          duration: 0.7,
           ease: "power3.out",
           scrollTrigger: { trigger: el, start: "top 88%" },
         });
@@ -116,24 +188,33 @@ if (document.querySelector(".hero")) {
 
       // Big headlines roll in letter by letter.
       const rollIn = (el: HTMLElement) => [
-        ...SplitText.create(el, { type: "words,chars", charsClass: "char", ignore: ".pen" }).chars,
+        ...SplitText.create(el, { type: "words,chars", charsClass: "char", ignore: ".pen, .write" })
+          .chars,
         ...pens(el),
       ];
 
       // Hero: on large screens the headline rolls in on load, then the video slot grows as
       // you scroll and the words give way. Phones skip the intro so the page shows at once.
+      // The intro is started at the end, once everything is set up.
+      const intro: gsap.core.Timeline[] = [];
       if (large) {
-        document.documentElement.classList.add("motion");
-        gsap
-          .timeline({ defaults: { ease: "expo.out" } })
-          .from(rollIn($(".hero-a")), { yPercent: 100, opacity: 0, duration: 1.1, stagger: 0.03 })
-          .from(
-            rollIn($(".hero-b")),
-            { yPercent: 100, opacity: 0, duration: 1.1, stagger: 0.03 },
-            0.15,
-          )
-          .from(".hero .video-slot", { y: 80, scale: 0.85, opacity: 0, duration: 1.4 }, 0.3)
-          .from(".hero-foot > *", { y: 30, opacity: 0, duration: 1, stagger: 0.1 }, 0.5);
+        intro.push(
+          gsap
+            .timeline({ paused: true, defaults: { ease: "expo.out" } })
+            .from(rollIn($(".hero-a")), {
+              yPercent: 100,
+              opacity: 0,
+              duration: 0.8,
+              stagger: 0.015,
+            })
+            .from(
+              rollIn($(".hero-b")),
+              { yPercent: 100, opacity: 0, duration: 0.8, stagger: 0.015 },
+              0.1,
+            )
+            .from(".hero .video-slot", { y: 80, scale: 0.85, opacity: 0, duration: 1 }, 0.2)
+            .from(".hero-foot > *", { y: 30, opacity: 0, duration: 0.7, stagger: 0.08 }, 0.35),
+        );
 
         const slot = $(".hero .video-slot");
         gsap
@@ -143,7 +224,7 @@ if (document.querySelector(".hero")) {
               start: "top top",
               end: "+=90%",
               pin: true,
-              scrub: 1,
+              scrub: true,
             },
           })
           .to(slot, {
@@ -159,20 +240,37 @@ if (document.querySelector(".hero")) {
           .to(".hero-foot", { y: 60, opacity: 0, ease: "none" }, 0);
       }
 
-      // Rows of screens slide against each other while they pass.
-      for (const row of $$("[data-row]")) {
+      // Then "been a while" writes itself in, and the circle goes round "made that call."
+      intro.push(
+        gsap
+          .timeline({ paused: true, delay: large ? 0.4 : 0.1 })
+          .add(write($(".hero .write"), 1.2))
+          .call(draw, [".hero .pen"]),
+      );
+
+      // Rows slide against each other while they pass, never so far that an end comes into view.
+      // Browsers with scroll timelines run the slide themselves (style.css); the rest get it here.
+      const native = CSS.supports("(animation-timeline: view()) and (animation-range: entry)");
+      for (const row of native ? [] : $$("[data-row]")) {
         const left = row.dataset.row === "left";
+        // The tilted rows need a little spare at each end.
+        const spare = row.closest(".rows") ? 64 : 0;
+        const travel = () =>
+          Math.min(row.offsetWidth - row.parentElement!.clientWidth - 2 * spare, innerWidth * 0.4);
+        const near = () => -spare;
+        const far = () => -spare - travel();
         gsap.fromTo(
           row,
-          { xPercent: left ? 0 : -25 },
+          { x: left ? near : far },
           {
-            xPercent: left ? -25 : 0,
+            x: left ? far : near,
             ease: "none",
             scrollTrigger: {
-              trigger: row.closest("section"),
+              trigger: row.parentElement,
               start: "top bottom",
               end: "bottom top",
-              scrub: 1,
+              scrub: true,
+              invalidateOnRefresh: true,
             },
           },
         );
@@ -187,10 +285,10 @@ if (document.querySelector(".hero")) {
         ease: "none",
         scrollTrigger: {
           trigger: large ? ".pick" : ".ring",
-          start: large ? "top top" : "top 80%",
+          start: large ? "center center" : "top 80%",
           end: large ? "+=150%" : "bottom 20%",
           pin: large,
-          scrub: 1,
+          scrub: true,
           onUpdate: (self) =>
             light(Math.min(avatars.length - 1, Math.floor(self.progress * avatars.length))),
         },
@@ -211,40 +309,83 @@ if (document.querySelector(".hero")) {
             start: large ? "top 20%" : "top bottom",
             end: large ? () => `+=${travel()}` : "bottom top",
             pin: large,
-            scrub: 1,
+            scrub: true,
             invalidateOnRefresh: true,
+            // A fast scroll can carry the circle past before it was ever fully on screen.
+            onLeave: () => draw(".reminders .pen"),
           },
         },
       );
 
-      // Say hi: the phone stays while each sentence takes its turn.
+      // Say hi: a finger taps Call, a line runs out to the person and a "hi" pops up beside
+      // them. Then the finger taps Undo and it all goes back. Each sentence lights up in turn.
       const beats = $$(".beat");
-      ScrollTrigger.create({
-        trigger: large ? ".say-hi" : ".beats",
-        start: large ? "top top" : "top 70%",
-        end: large ? "+=100%" : "bottom 30%",
-        pin: large,
-        onUpdate: (self) => {
-          const turn = self.progress < 0.5 ? 0 : 1;
-          beats.forEach((beat, i) =>
-            beat.classList.toggle("is-dim", self.progress < 0.95 && i !== turn),
-          );
-        },
-        onLeave: () => beats.forEach((beat) => beat.classList.remove("is-dim")),
-      });
+      const beat = (turn: number) =>
+        beats.forEach((el, i) => el.classList.toggle("is-dim", i !== turn));
+      gsap.set(".hi-line path", { strokeDasharray: "1 1.1" });
+      const press = () =>
+        gsap
+          .timeline()
+          .to(".hi-finger", { scale: 0.65, duration: 0.3 })
+          .fromTo(
+            ".hi-press",
+            { scale: 1, opacity: 0.6 },
+            { scale: 3.2, opacity: 0, duration: 0.8, immediateRender: false },
+            "<0.2",
+          )
+          .to(".hi-finger", { scale: 1, duration: 0.3 }, "<0.1");
+      gsap
+        .timeline({
+          defaults: { ease: "power1.inOut" },
+          scrollTrigger: {
+            trigger: large ? ".say-hi" : ".hi-scene",
+            start: large ? "center center" : "top 60%",
+            end: large ? "+=220%" : "bottom 45%",
+            pin: large,
+            scrub: true,
+            onUpdate: (self) => beat(self.progress < 0.55 ? 0 : 1),
+            onLeave: () => beats.forEach((el) => el.classList.remove("is-dim")),
+          },
+        })
+        .fromTo(".hi-tap", { y: 120, opacity: 0 }, { y: 0, opacity: 1, duration: 1 })
+        .add(press())
+        .fromTo(
+          ".hi-line path",
+          { strokeDashoffset: 1.05 },
+          { strokeDashoffset: 0, duration: 1.2 },
+          "-=0.6",
+        )
+        .from(".hi-avatar", { scale: 0, duration: 0.7, ease: "back.out(2)" }, "-=0.3")
+        .fromTo(
+          ".hi-ring",
+          { scale: 1, opacity: 0.8 },
+          { scale: 2, opacity: 0, duration: 1.2, stagger: 0.4, immediateRender: false },
+          "-=0.3",
+        )
+        .from(".hi-bubble", { scale: 0, duration: 0.7, ease: "back.out(2.5)" }, "<")
+        .from(".hi-toast", { y: 30, opacity: 0, duration: 0.6 }, "<0.3")
+        .to(".hi-tap", { left: "83%", top: "84.5%", duration: 1 }, "+=0.8")
+        .add(press())
+        .to(".hi-toast", { y: 30, opacity: 0, duration: 0.5 }, "-=0.3")
+        .to(".hi-bubble", { scale: 0, duration: 0.5 }, "<")
+        .to(".hi-avatar", { scale: 0, duration: 0.5 }, "<0.3")
+        .to(".hi-line path", { strokeDashoffset: 1.05, duration: 0.9 }, "<0.1")
+        .to(".hi-tap", { opacity: 0, duration: 0.4 });
 
       // Stats: the two halves of the statement come in from either side.
       gsap.from(".statement-a", {
         xPercent: -20,
         opacity: 0,
         ease: "none",
-        scrollTrigger: { trigger: ".statement", start: "top 95%", end: "top 45%", scrub: 1 },
+        scrollTrigger: { trigger: ".statement", start: "top 95%", end: "top 45%", scrub: true },
       });
       gsap.from(".statement-b", {
         xPercent: 20,
         opacity: 0,
         ease: "none",
-        scrollTrigger: { trigger: ".statement", start: "top 85%", end: "top 35%", scrub: 1 },
+        scrollTrigger: { trigger: ".statement", start: "top 85%", end: "top 35%", scrub: true },
+        onComplete: draw,
+        onCompleteParams: [".statement .pen"],
       });
 
       // Private: the mint card opens out to the full width.
@@ -254,21 +395,19 @@ if (document.querySelector(".hero")) {
         {
           clipPath: "inset(0% 0% round 0rem)",
           ease: "none",
-          scrollTrigger: { trigger: ".private", start: "top bottom", end: "top 25%", scrub: 1 },
+          scrollTrigger: { trigger: ".private", start: "top bottom", end: "top 25%", scrub: true },
         },
       );
 
       // Phones and drawings drift a little slower than the page.
-      for (const el of $$(
-        ".reminders-shots .phone, .private-shots .phone, .stats-drawing, .closing-drawing",
-      )) {
+      for (const el of $$(".private-shots .phone, .stats-drawing, .closing-drawing")) {
         gsap.fromTo(
           el,
           { y: 60 },
           {
             y: -60,
             ease: "none",
-            scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: 1 },
+            scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: true },
           },
         );
       }
@@ -277,10 +416,18 @@ if (document.querySelector(".hero")) {
       gsap.from(rollIn($(".closing-title")), {
         yPercent: 80,
         opacity: 0,
-        duration: 0.9,
+        duration: 0.7,
         ease: "expo.out",
-        stagger: 0.02,
+        stagger: 0.015,
         scrollTrigger: { trigger: ".closing-title", start: "top 80%" },
+      });
+
+      // The note is signed as you reach it.
+      ScrollTrigger.create({
+        trigger: ".signature",
+        start: "top 85%",
+        once: true,
+        onEnter: () => write($(".signature .write"), 0.9).delay(0.3),
       });
 
       // Footer: the name rises into view at the very end.
@@ -291,9 +438,17 @@ if (document.querySelector(".hero")) {
           trigger: ".site-footer",
           start: "top bottom",
           end: "bottom bottom",
-          scrub: 1,
+          scrub: true,
         },
       });
+
+      // Setting all this up, and the fonts arriving, each hold up a few frames. The intro starts
+      // after them, so none of its first frames are skipped.
+      void document.fonts.ready.then(() =>
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => intro.forEach((timeline) => timeline.restart(true))),
+        ),
+      );
     },
   );
 

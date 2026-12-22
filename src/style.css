@@ -58,6 +58,8 @@
   --butter: var(--butter-light);
   --peach: var(--peach-light);
   --on-pastel: var(--ink-light);
+  /* The snackbar is the other way round, so its action takes the other pen blue. */
+  --toast-action: var(--pen-dark);
   --footer-bg: var(--ink-light);
   --footer-ink: var(--chalk-light);
 
@@ -73,6 +75,7 @@
     --butter: var(--butter-dark);
     --peach: var(--peach-dark);
     --on-pastel: var(--on-pastel-dark);
+    --toast-action: var(--pen-light);
     --footer-bg: var(--raised-dark);
     --footer-ink: var(--ink-dark);
   }
@@ -85,9 +88,11 @@
   --text-small: 0.95rem;
   --text-h1: clamp(2.6rem, 1.6rem + 5vw, 5.4rem);
   --text-hero: clamp(3rem, 1rem + 7.5vw, 9rem);
+  --text-headline: clamp(2.15rem, 1rem + 5.1vw, 8rem);
   --text-h2: clamp(2.4rem, 1.2rem + 4.5vw, 5.5rem);
   --text-h3: clamp(1.4rem, 1.2rem + 1vw, 1.9rem);
   --text-big: clamp(1.6rem, 1rem + 2vw, 2.8rem);
+  --pen-width: 3px;
 
   --space-1: 0.5rem;
   --space-2: 1rem;
@@ -189,6 +194,15 @@ svg {
   }
 }
 
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .wrap {
   width: min(100% - 2 * var(--space-3), var(--width-page));
   margin-inline: auto;
@@ -222,31 +236,29 @@ svg {
   padding: var(--space-5) var(--gutter) 0;
   background: var(--footer-bg);
   color: var(--footer-ink);
+  /* The footer is dark in both modes, so it takes the lighter pen blue. */
+  --pen: var(--pen-dark);
   font-size: var(--text-small);
   overflow: clip;
   ul {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-1) 0;
+    justify-content: center;
+    gap: var(--space-1) var(--space-3);
     margin: 0;
     padding: 0;
     list-style: none;
   }
-  li + li::before {
-    content: "·";
-    content: "·" / "";
-    margin-inline: var(--space-2);
-  }
-  .gpl {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    img {
-      width: 4.5rem;
-      padding: 0.2rem 0.35rem;
-      background: var(--paper-light);
-      border-radius: 0.35rem;
+  /* Dots only where the links fit on one line. */
+  @media (min-width: 64rem) {
+    ul {
+      column-gap: 0;
+    }
+    li + li::before {
+      content: "·";
+      content: "·" / "";
+      margin-inline: var(--space-2);
     }
   }
 }
@@ -254,18 +266,19 @@ svg {
 .wordmark {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 0.2em;
   margin: var(--space-5) 0 0;
-  font-family: var(--font-heading);
+  padding-bottom: var(--space-5);
+  font-family: var(--font-pen);
   font-weight: 700;
-  font-size: clamp(3rem, 12.5vw, 13rem);
+  font-size: clamp(3rem, 12.5vw, 14rem);
   line-height: 1;
-  letter-spacing: -0.04em;
+  color: var(--pen);
   white-space: nowrap;
-  translate: 0 0.12em;
   img {
-    width: 0.95em;
-    height: 0.95em;
+    width: 0.75em;
+    height: 0.75em;
     border-radius: 0.22em;
   }
 }
@@ -328,6 +341,11 @@ svg {
   --tile: var(--peach);
 }
 
+/* A pinned section loses its own clipping, so the page clips sideways here as well. */
+main {
+  overflow-x: clip;
+}
+
 main > section {
   position: relative;
   overflow: clip;
@@ -357,8 +375,8 @@ main > section {
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 0 var(--space-4);
-  font-size: var(--text-hero);
-  line-height: 1;
+  font-size: var(--text-headline);
+  line-height: 1.15;
   letter-spacing: -0.035em;
   .hero-b {
     text-align: end;
@@ -457,33 +475,88 @@ main > section {
 
 .people {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
   min-height: 100svh;
 }
 
 .rows {
+  --spare: 4rem;
+  position: relative;
   display: grid;
   align-content: center;
   gap: 1.5rem;
   height: 70svh;
   overflow: clip;
+  /* The screens fade out at the edges instead of stopping at a hard line. */
+  &::after {
+    background: linear-gradient(to bottom, var(--bg), transparent 18%, transparent 82%, var(--bg));
+  }
   @media (min-width: 56rem) {
     position: absolute;
     inset: 0 42% 0 0;
     height: auto;
+    &::after {
+      background:
+        linear-gradient(to bottom, var(--bg), transparent 18%, transparent 82%, var(--bg)),
+        linear-gradient(to right, transparent 65%, var(--bg));
+    }
   }
   .row {
     rotate: -12deg;
+    &[data-row="right"] {
+      transform: translateX(-10rem);
+    }
   }
 }
 
 .row {
-  --phone-width: 12rem;
+  --phone-width: max(12rem, 13.5vw);
   display: flex;
   gap: 1.25rem;
   width: max-content;
-  &[data-row="right"] {
-    margin-inline-start: -10rem;
+}
+
+/* Fading to the page colour over the rows looks just like a mask on the plain background, but
+   browsers draw it on the graphics card; Firefox draws a mask on the processor every frame. */
+:is(.rows, .stats-row)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Rows slide against each other while their band passes, never so far that an end comes into
+   view. Where the browser can, it runs the slide itself as you scroll (main.ts does it
+   otherwise): 100% is the row's own width, 100cqw the band's, and 1px keeps a fractional
+   width from showing a sliver of the end. */
+:is(.rows, .stats-row) {
+  container-type: inline-size;
+  view-timeline: --band;
+}
+
+@keyframes row-slide {
+  from {
+    transform: translateX(calc(-1 * var(--spare, 0px)));
+  }
+  to {
+    transform: translateX(
+      calc(-1 * var(--spare, 0px) - min(100% - 100cqw - 2 * var(--spare, 0px) - 1px, 40vw))
+    );
+  }
+}
+
+@supports (animation-timeline: view()) and (animation-range: entry) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* No fill: outside its range a band is off screen, and a filled animation costs Chrome
+       work on every frame for the rest of the page. */
+    [data-row] {
+      animation: row-slide linear;
+      animation-timeline: --band;
+      &[data-row="right"] {
+        animation-direction: reverse;
+      }
+    }
   }
 }
 
@@ -506,9 +579,13 @@ main > section {
   justify-items: center;
   min-height: 100svh;
   padding: var(--space-section) var(--gutter);
+  @media (min-width: 56rem) {
+    padding-block: var(--space-3);
+  }
   @media (min-width: 64rem) {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    gap: var(--space-5);
+    grid-template-columns: auto minmax(0, 32rem) auto;
+    justify-content: center;
+    gap: clamp(var(--space-5), 6vw, 7rem);
     justify-items: start;
   }
 }
@@ -518,7 +595,7 @@ main > section {
 }
 
 .ring {
-  --size: clamp(16rem, 34vw, 28rem);
+  --size: clamp(16rem, 30vw, 26rem);
   --spin: 0deg;
   position: relative;
   width: var(--size);
@@ -549,18 +626,28 @@ main > section {
     font-size: calc(var(--size) * 0.08);
     transform: rotate(var(--at)) translate(calc(var(--size) * 0.38))
       rotate(calc(-1 * var(--at) - var(--spin)));
-    transition:
-      scale 0.3s var(--ease-out),
-      box-shadow 0.3s;
+    transition: scale 0.3s var(--ease-out);
     svg {
       width: 45%;
       fill: none;
       stroke: currentColor;
       stroke-width: 2;
     }
+    /* The ring fades in by opacity, which the browser does without repainting the shadow. */
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      box-shadow: 0 0 0 0.25rem var(--pen);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
     &.is-on {
       scale: 1.3;
-      box-shadow: 0 0 0 0.25rem var(--pen);
+      &::after {
+        opacity: 1;
+      }
     }
   }
   li:nth-child(1) {
@@ -594,10 +681,13 @@ main > section {
   background: var(--ink);
 }
 
-/* Reminders: a giant heading slides across, then the two halves of the sentence. */
+/* Reminders: a giant heading slides across, then two sentences whose first words pop up a screen. */
 
 .reminders {
   padding-block: var(--space-section);
+  /* The popped-up screens may reach over the next section. */
+  z-index: 1;
+  overflow: clip visible;
 }
 
 .reminders-title {
@@ -607,41 +697,88 @@ main > section {
   letter-spacing: -0.035em;
 }
 
-.reminders-body {
-  display: grid;
-  gap: var(--space-5);
-  align-items: center;
-  padding: var(--space-5) var(--gutter) 0;
-  @media (min-width: 56rem) {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
 .duo {
+  --phone-width: 12rem;
+  width: min(44rem, 100% - 2 * var(--gutter));
+  margin-inline: auto;
+  padding-top: var(--space-5);
   font-family: var(--font-heading);
   font-weight: 600;
   font-size: var(--text-big);
   line-height: 1.3;
-  span {
-    display: block;
-  }
-  span + span {
-    margin-top: var(--space-3);
-    margin-inline-start: 18%;
-    color: var(--ink2);
+  text-align: center;
+  @media (min-width: 75rem) {
+    --phone-width: 15rem;
+    width: min(44rem, 100% - 2 * (var(--phone-width) + var(--space-4) + var(--gutter)));
+    padding-block: 8rem 6rem;
   }
 }
 
-.reminders-shots {
-  display: flex;
-  justify-content: center;
-  .phone + .phone {
-    margin-inline-start: -3rem;
-    margin-top: 5rem;
-    rotate: 5deg;
+.pop-line {
+  position: relative;
+  display: block;
+  + .pop-line {
+    margin-top: var(--space-4);
   }
-  .phone:first-child {
-    rotate: -4deg;
+  &:has(.is-open) {
+    z-index: 1;
+  }
+}
+
+.pop-word {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--pen);
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline dotted 0.08em;
+  text-underline-offset: 0.2em;
+}
+
+/* Below the words; beside them where there is room. */
+.pop-shot {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  left: calc(50% - var(--phone-width) / 2);
+  rotate: var(--tilt);
+  --tilt: 4deg;
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 0.2s,
+    scale 0.2s,
+    visibility 0.2s;
+  &.is-open {
+    visibility: visible;
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    scale: 0.6;
+    &.is-open {
+      scale: 1;
+      transition:
+        opacity 0.2s,
+        scale 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+  }
+  @media (min-width: 75rem) {
+    top: 50%;
+    left: calc(100% + var(--space-4));
+    translate: 0 -50%;
+    .pop-line + .pop-line & {
+      --tilt: -4deg;
+      left: auto;
+      right: calc(100% + var(--space-4));
+    }
+  }
+  @media (scripting: none) {
+    position: static;
+    margin: var(--space-3) auto;
+    translate: none;
+    scale: 1;
+    visibility: visible;
+    opacity: 1;
   }
 }
 
@@ -656,7 +793,122 @@ main > section {
   padding: var(--space-section) var(--gutter);
   @media (min-width: 56rem) {
     grid-template-columns: 1fr 1fr;
+    padding-block: var(--space-3);
   }
+}
+
+/* Pinned scenes: the phone always fits on the screen. */
+@media (min-width: 56rem) {
+  .pick,
+  .say-hi {
+    --phone-width: min(18.75rem, (100svh - 5rem) * 0.45);
+  }
+}
+
+/* One tap on the phone's call button, and a "hi" lands with the person at the other end. */
+.hi-scene {
+  position: relative;
+}
+
+.hi-line {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: var(--pen);
+  stroke-width: var(--pen-width);
+  stroke-linecap: round;
+  path {
+    vector-effect: non-scaling-stroke;
+  }
+}
+
+.hi-friend {
+  position: absolute;
+  left: -17%;
+  top: 31%;
+  width: 36%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  font-size: calc(var(--phone-width) * 0.15);
+  > * {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+  }
+}
+
+.hi-avatar {
+  display: grid;
+  place-items: center;
+  background: var(--tile);
+  color: var(--on-pastel);
+  box-shadow: 0 0 0 0.25rem var(--pen);
+  font-family: var(--font-heading);
+  font-weight: 700;
+}
+
+.hi-ring {
+  border: 3px solid var(--pen);
+  opacity: 0;
+}
+
+.hi-friend .hi-bubble {
+  inset: auto auto 88% 62%;
+  padding: 0.1em 0.5em 0.15em;
+  border-radius: 0.6em 0.6em 0.6em 0.1em;
+  background: var(--pen);
+  color: var(--bg);
+  font-family: var(--font-pen);
+  font-weight: 700;
+  font-size: 1.5em;
+  line-height: 1.15;
+  transform-origin: 0 100%;
+}
+
+.hi-toast {
+  position: absolute;
+  inset: auto 7% 13%;
+  display: flex;
+  justify-content: space-between;
+  padding: 0.8em 1em;
+  border-radius: 1em;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: calc(var(--phone-width) * 0.043);
+  font-weight: 600;
+  line-height: 1.3;
+  b {
+    color: var(--toast-action);
+  }
+}
+
+.hi-tap {
+  position: absolute;
+  left: 40%;
+  top: 94.5%;
+  width: 16%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  opacity: 0;
+  > * {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+  }
+}
+
+.hi-finger {
+  background: color-mix(in srgb, var(--pen) 75%, transparent);
+  border: 3px solid var(--paper-light);
+  box-shadow: 0 0.3rem 0.8rem rgb(0 0 0 / 0.3);
+}
+
+.hi-press {
+  background: var(--pen);
+  opacity: 0;
 }
 
 .beats {
@@ -677,7 +929,7 @@ main > section {
   }
 }
 
-/* Stats: a statement in big staggered words, then a moving row of screens. */
+/* Stats: a statement in big staggered words, then a moving row of cards from the app. */
 
 .stats {
   padding: var(--space-section) var(--gutter);
@@ -711,7 +963,29 @@ main > section {
 }
 
 .stats-row {
-  margin-top: var(--space-5);
+  --card: max(18rem, 26vw);
+  margin: var(--space-5) calc(-1 * var(--gutter)) 0;
+  position: relative;
+  overflow: clip;
+  &::after {
+    background: linear-gradient(to right, var(--bg), transparent 8%, transparent 92%, var(--bg));
+  }
+  .row {
+    align-items: center;
+  }
+}
+
+.stat {
+  flex: none;
+  width: var(--card);
+  img {
+    width: 100%;
+    border-radius: calc(var(--card) * 0.077);
+  }
+}
+
+.stat-small {
+  width: calc(var(--card) * 0.482);
 }
 
 /* Private: a mint card that opens out to the full width. */
@@ -791,11 +1065,9 @@ main > section {
     color: var(--ink2);
   }
   .signature {
-    font-family: var(--font-pen);
-    font-size: 2.2rem;
-    color: var(--pen);
+    font-size: 3rem;
     rotate: -3deg;
-    width: fit-content;
+    text-align: center;
   }
 }
 
@@ -806,6 +1078,10 @@ main > section {
   :root:not(.motion) :is(.hero-title, .hero .video-slot, .hero-foot) {
     opacity: 0;
     animation: show-anyway 0s 3s forwards;
+  }
+  /* The slot grows to fill the screen; as its own layer it is drawn once, not every frame. */
+  .hero .video-slot {
+    will-change: transform;
   }
 }
 
@@ -866,6 +1142,61 @@ main > section {
   }
 }
 
+@media (min-width: 56rem) {
+  :root {
+    --pen-width: clamp(5px, 0.45vw, 9px);
+  }
+}
+
+/* Handwriting: the letters are Caveat's own outlines. A mask of pen strokes over them draws
+   itself in, so the words appear as if someone is writing them. */
+
+.write {
+  color: var(--pen);
+  white-space: nowrap;
+}
+
+.hero .write {
+  /* Caveat is small for its size. */
+  font-size: 1.3em;
+}
+
+.write-ink {
+  display: inline-block;
+  overflow: visible;
+  vertical-align: -0.03em;
+  max-width: none;
+}
+
+.write-words {
+  fill: currentColor;
+}
+
+.write-ink mask path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 125;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    /* The gap is a little longer than the stroke, so no round end shows early. */
+    stroke-dasharray: 1 1.1;
+    stroke-dashoffset: 1.05;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  :root:not(.motion) .write-ink mask path {
+    animation: ink-anyway 0s 3s forwards;
+  }
+}
+
+@keyframes ink-anyway {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
 /* Pen marks: drawn in pen blue around or under ~words~, drawing themselves in once seen. */
 
 .pen {
@@ -880,7 +1211,7 @@ main > section {
   pointer-events: none;
   fill: none;
   stroke: var(--pen);
-  stroke-width: 3px;
+  stroke-width: var(--pen-width);
   stroke-linecap: round;
   stroke-linejoin: round;
   max-width: none;
@@ -905,6 +1236,15 @@ main > section {
   height: calc(100% + 0.55em);
 }
 
+/* A long phrase fills its oval to the ends, so the headline's circle goes wider. */
+.hero .pen-circle {
+  margin-inline: 0.6em 0.5em;
+  .pen-mark {
+    left: -0.6em;
+    width: calc(100% + 1.2em);
+  }
+}
+
 .pen-underline .pen-mark {
   left: 0;
   bottom: -0.18em;
@@ -916,17 +1256,17 @@ main > section {
    With scripting off or reduced motion, the mark simply shows. */
 @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
   .pen-mark path {
-    /* One dash longer than any mark, moved along until the whole mark shows. */
-    stroke-dasharray: 4000px;
-    stroke-dashoffset: var(--length, 4000px);
+    /* One dash as long as the mark, waiting just past its end. */
+    stroke-dasharray: var(--length, 4000px) calc(var(--length, 4000px) + 40px);
+    stroke-dashoffset: calc(var(--length, 4000px) + 20px);
   }
   .pen.is-drawn .pen-mark path {
     stroke-dashoffset: 0;
-    transition: stroke-dashoffset 0.8s var(--ease-out) 0.25s;
+    transition: stroke-dashoffset 0.7s cubic-bezier(0.5, 0, 0.2, 1) var(--wait, 0.2s);
   }
 }
 
-/* The hero's mark waits for the headline to arrive. */
-.hero .pen.is-drawn .pen-mark path {
-  transition-delay: 1.3s;
+/* These two are drawn by their scenes, once their words are in place. */
+:is(.hero, .statement) .pen {
+  --wait: 0s;
 }

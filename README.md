@@ -40,7 +40,7 @@ The browser tests need Caddy (`scripts/get-caddy.sh`) and the Playwright browser
 
 ## How it fits together
 
-- Write a phrase between tildes in a page, like `~Make the call.~`, and the build draws a pen mark around it (`src/pen-marks.ts`). Short phrases get a circle, longer ones an underline.
+- Write a phrase between tildes in a page, like `~made that call.~`, and the build draws a pen mark around it (`src/pen-marks.ts`). Short phrases get a circle, longer ones an underline.
 - `src/main.ts` draws the pen marks in as they come into view and runs the home page's scroll scenes. Large screens get the full motion with pinned scenes. Phones get lighter motion, with nothing pinned. With reduced motion set, things only fade in.
 - `Caddyfile` is the web server setup the live site uses. It serves `/privacy` from `privacy.html` with no redirect, gives unknown paths a real 404, and sets the security and cache headers.
 - `scripts/make-images.sh` makes the app screenshots in AVIF and PNG from the app repo's screenshot tests.

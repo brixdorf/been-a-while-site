@@ -59,6 +59,193 @@ for (const path of homes) {
       expect(overflow).toBe(0);
     });
 
+    test("on a laptop nothing scrolls sideways, at any point down the page", async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+      await page.setViewportSize({ width: 1440, height: 800 });
+      await page.goto(path);
+      await scrollThrough(page);
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow).toBe(0);
+    });
+
+    test("the moving rows always reach past both edges", async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+      for (const width of [1440, 2560]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto(path);
+        const gaps = () =>
+          page.locator("[data-row]").evaluateAll(
+            (rows: HTMLElement[]) =>
+              rows.filter((row) => {
+                const x = new DOMMatrix(getComputedStyle(row).transform).m41;
+                return x > 0 || x + row.offsetWidth < row.parentElement!.clientWidth;
+              }).length,
+          );
+        // Waiting at the top each row is at one end of its slide, after the bottom at the other.
+        await expect.poll(gaps).toBe(0);
+        await scrollThrough(page);
+        await expect.poll(gaps).toBe(0);
+      }
+    });
+
+    test("the rows slide on a CSS scroll timeline where the browser has one, else by script", async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.goto(path);
+      await scrollThrough(page);
+      const rows = await page.locator("[data-row]").evaluateAll((rows: HTMLElement[]) =>
+        rows.map((row) => ({
+          timeline: row.getAnimations().some((a) => a.timeline instanceof ViewTimeline),
+          inline: row.style.transform,
+        })),
+      );
+      const native = await page.evaluate(() =>
+        CSS.supports("(animation-timeline: view()) and (animation-range: entry)"),
+      );
+      for (const row of rows) {
+        // Script-driven rows make the browser repaint them on every frame of the scroll.
+        if (native) expect(row).toEqual({ timeline: true, inline: "" });
+        else expect(row.inline).not.toBe("");
+      }
+    });
+
+    test("the rows fade out at their edges without a CSS mask", async ({ page }) => {
+      await page.goto(path);
+      // Firefox draws a gradient mask on the processor on every frame the rows move.
+      const fades = await page
+        .locator(".rows, .stats-row")
+        .evaluateAll((els) =>
+          els.map((el) => [
+            getComputedStyle(el).maskImage,
+            getComputedStyle(el, "::after").backgroundImage.includes("linear-gradient"),
+          ]),
+        );
+      expect(fades).toEqual([
+        ["none", true],
+        ["none", true],
+      ]);
+    });
+
+    test("scroll-linked scenes keep up with the scroll instead of trailing it", async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.goto(path);
+      await scrollThrough(page);
+      const spin = () =>
+        page.locator(".ring").evaluate((el) => getComputedStyle(el).getPropertyValue("--spin"));
+      // Halfway through the pinned ring scene.
+      await page.evaluate(() => {
+        const spacer = document.querySelector(".pick")!.parentElement!;
+        scrollTo(0, spacer.offsetTop + spacer.offsetHeight / 2 - innerHeight / 2);
+      });
+      await page.waitForTimeout(150);
+      const soon = await spin();
+      await page.waitForTimeout(800);
+      expect(await spin()).toBe(soon);
+    });
+
+    test("the hero's video slot grows as its own layer, not repainted every frame", async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.goto(path);
+      await expect(page.locator(".hero .video-slot")).toHaveCSS("will-change", "transform");
+    });
+
+    test("the lit person's ring fades in without repainting its shadow", async ({ page }) => {
+      await page.goto(path);
+      const avatar = page.locator(".ring .avatar.is-on");
+      expect(await avatar.evaluate((el) => getComputedStyle(el).transitionProperty)).not.toContain(
+        "box-shadow",
+      );
+      expect(await avatar.evaluate((el) => getComputedStyle(el, "::after").boxShadow)).not.toBe(
+        "none",
+      );
+    });
+
+    test("the headline starts rolling in from its first frame, none skipped", async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+      await page.setViewportSize({ width: 1440, height: 900 });
+      // The first letter's opacity in the first frame it shows at all.
+      await page.addInitScript(() => {
+        const look = () => {
+          const letter = document.querySelector(".hero-title .char");
+          const opacity = letter ? Number(getComputedStyle(letter).opacity) : 0;
+          if (opacity > 0) (window as unknown as { first: number }).first = opacity;
+          else requestAnimationFrame(look);
+        };
+        requestAnimationFrame(look);
+      });
+      await page.goto(path);
+      const first = await page.waitForFunction(
+        () => (window as unknown as { first?: number }).first,
+      );
+      // Setting up the scenes once held up the first frames, so the roll-in began half done.
+      expect(await first.jsonValue()).toBeLessThan(0.5);
+    });
+
+    test("every circle is hidden until it draws itself in", async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+      await page.setViewportSize({ width: 1440, height: 800 });
+      await page.goto(path);
+      // Hidden means the whole mark lies in the gap between two dashes.
+      const hidden = await page.locator("main .pen:not(.is-drawn) path").evaluateAll((paths) =>
+        paths.map((path) => {
+          const style = getComputedStyle(path);
+          const [dash, gap] = style.strokeDasharray.split(",").map(parseFloat);
+          const length = path.closest<HTMLElement>(".pen")!.offsetWidth * 2;
+          const offset = parseFloat(style.strokeDashoffset);
+          return offset >= dash! && offset + length <= dash! + gap!;
+        }),
+      );
+      expect(hidden.length).toBeGreaterThan(3);
+      expect(hidden).not.toContain(false);
+      await scrollThrough(page);
+      await expect.poll(() => page.locator("main .pen:not(.is-drawn)").count()).toBe(0);
+    });
+
+    test("the handwriting writes itself in", async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+      await page.goto(path);
+      await expect(page.locator("h1")).toContainText("been a while");
+      const left = (where: string) =>
+        page
+          .locator(`${where} .write mask path`)
+          .evaluateAll(
+            (s) => s.filter((p) => parseFloat(getComputedStyle(p).strokeDashoffset) > 0).length,
+          );
+      expect(await left(".signature")).toBeGreaterThan(0);
+      await expect.poll(() => left(".hero")).toBe(0);
+      await scrollThrough(page);
+      await expect.poll(() => left(".signature")).toBe(0);
+    });
+
+    test("hovering or tapping a reminder choice pops up its screen", async ({ page, hasTouch }) => {
+      await page.goto(path);
+      for (const [name, alt] of [
+        ["Surprise me", /set to Surprise me/],
+        ["I choose", /Your times screen/],
+      ] as const) {
+        const word = page.getByRole("button", { name });
+        const shot = page.getByAltText(alt);
+        await expect(shot).toBeHidden();
+        if (hasTouch) await word.tap();
+        else await word.hover();
+        await expect(shot).toBeVisible();
+        await expect(word).toHaveAttribute("aria-expanded", "true");
+        if (hasTouch) await word.tap();
+        else await page.mouse.move(0, 0);
+        await expect(shot).toBeHidden();
+      }
+    });
+
     test("a pen mark draws itself in once it is seen", async ({ page }) => {
       await page.emulateMedia({ reducedMotion: "no-preference" });
       await page.goto(path);

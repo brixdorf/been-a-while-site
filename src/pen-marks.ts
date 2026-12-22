@@ -8,7 +8,7 @@ const UNDERLINE =
   '<svg class="pen-mark" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path pathLength="1" d="M2 6 C 30 2, 60 9, 98 4"/></svg>';
 
 /** Phrases up to this many characters get a circle; longer ones an underline. */
-const CIRCLE_MAX_LENGTH = 12;
+const CIRCLE_MAX_LENGTH = 15;
 
 export function penMarks(html: string): string {
   return html.replace(/~([^~<>\n]+)~/g, (_, phrase: string) =>

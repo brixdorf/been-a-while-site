@@ -16,8 +16,8 @@ describe("penMarks", () => {
   });
 
   it("underlines a longer phrase", () => {
-    expect(penMarks("Been a while? ~Make the call.~")).toContain(
-      '<span class="pen pen-underline">Make the call.<svg',
+    expect(penMarks("It is time to ~make the call today.~")).toContain(
+      '<span class="pen pen-underline">make the call today.<svg',
     );
   });
 

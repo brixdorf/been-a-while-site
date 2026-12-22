@@ -19,3 +19,21 @@ for name in setup_picker today_idle setup_reminders_surprise person stats_month 
     done
   done
 done
+
+# The stats row: single cards cut out of two screens, as width x height + left + top.
+while read -r name screen crop; do
+  for mode in light dark; do
+    base="$out/stat-$name-$mode"
+    magick "$src/${screen}_$mode.png" -crop "$crop" +repage -strip "$base.png"
+    ffmpeg -nostdin -loglevel error -y -i "$base.png" -c:v libaom-av1 -still-picture 1 -crf 30 -pix_fmt yuv444p "$base.avif"
+    magick "$base.png" -colors 256 -define png:compression-level=9 "PNG8:$base.png"
+  done
+done <<'CARDS'
+month stats_month 726x262+48+306
+gap stats_month 726x332+48+594
+first stats_month 350x290+48+952
+more stats_month 350x290+424+952
+evenings stats_month 350x260+48+1268
+calls stats_month 350x260+424+1268
+person person 726x474+48+164
+CARDS
