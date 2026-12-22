@@ -1,6 +1,8 @@
+/*! Smooth scrolling by Lenis, MIT License, Copyright (c) darkroom.engineering */
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
+import Lenis from "lenis";
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -142,23 +144,14 @@ if (document.querySelector(".hero")) {
 
       document.documentElement.classList.add("motion");
 
-      const draw = (selector: string) => $(selector).classList.add("is-drawn");
+      // The mouse wheel glides instead of jumping a notch at a time. The scenes are updated in
+      // the same frame as the scroll, so pinned ones hold still. Touch scrolls natively.
+      const lenis = new Lenis();
+      const glide = (seconds: number) => lenis.raf(seconds * 1000);
+      lenis.on("scroll", () => ScrollTrigger.update());
+      gsap.ticker.add(glide);
 
-      // Handwriting: the pen strokes over the letters are drawn one after the other.
-      const write = (el: HTMLElement, seconds: number) => {
-        const strokes = [...el.querySelectorAll<SVGPathElement>("mask path")];
-        const lengths = strokes.map((stroke) => stroke.getTotalLength());
-        const total = lengths.reduce((sum, length) => sum + length, 0);
-        const writing = gsap.timeline();
-        strokes.forEach((stroke, i) =>
-          writing.to(stroke, {
-            strokeDashoffset: 0,
-            duration: (seconds * lengths[i]!) / total,
-            ease: "sine.inOut",
-          }),
-        );
-        return writing;
-      };
+      const draw = (selector: string) => $(selector).classList.add("is-drawn");
 
       // Words with a pen mark are never split, so the mark stays round them all; they come in
       // as one piece after the rest.
@@ -222,7 +215,7 @@ if (document.querySelector(".hero")) {
             scrollTrigger: {
               trigger: ".hero",
               start: "top top",
-              end: "+=90%",
+              end: "+=60%",
               pin: true,
               scrub: true,
             },
@@ -244,8 +237,8 @@ if (document.querySelector(".hero")) {
       intro.push(
         gsap
           .timeline({ paused: true, delay: large ? 0.4 : 0.1 })
-          .add(write($(".hero .write"), 1.2))
-          .call(draw, [".hero .pen"]),
+          .call(draw, [".hero .write"], 0.01)
+          .call(draw, [".hero .pen"], 1.4),
       );
 
       // Rows slide against each other while they pass, never so far that an end comes into view.
@@ -286,7 +279,7 @@ if (document.querySelector(".hero")) {
         scrollTrigger: {
           trigger: large ? ".pick" : ".ring",
           start: large ? "center center" : "top 80%",
-          end: large ? "+=150%" : "bottom 20%",
+          end: large ? "+=90%" : "bottom 20%",
           pin: large,
           scrub: true,
           onUpdate: (self) =>
@@ -297,7 +290,8 @@ if (document.querySelector(".hero")) {
       // Reminders: the heading slides across the screen on one line.
       const title = $(".reminders-title");
       title.classList.add("is-sliding");
-      const travel = () => title.scrollWidth - innerWidth * 0.35;
+      // It comes to rest with "your way" still in view, so its circle is seen being drawn.
+      const travel = () => title.scrollWidth - innerWidth * (large ? 0.65 : 0.35);
       gsap.fromTo(
         title,
         { x: () => innerWidth * 0.5 },
@@ -326,51 +320,79 @@ if (document.querySelector(".hero")) {
       const press = () =>
         gsap
           .timeline()
-          .to(".hi-finger", { scale: 0.65, duration: 0.3 })
+          .to(".hi-finger", { scale: 0.65, duration: 0.2 })
           .fromTo(
             ".hi-press",
             { scale: 1, opacity: 0.6 },
-            { scale: 3.2, opacity: 0, duration: 0.8, immediateRender: false },
-            "<0.2",
+            { scale: 3.2, opacity: 0, duration: 0.6, immediateRender: false },
+            "<0.15",
           )
-          .to(".hi-finger", { scale: 1, duration: 0.3 }, "<0.1");
-      gsap
+          .to(".hi-finger", { scale: 1, duration: 0.25 }, "<0.05");
+      const hi = gsap
         .timeline({
+          paused: true,
           defaults: { ease: "power1.inOut" },
-          scrollTrigger: {
-            trigger: large ? ".say-hi" : ".hi-scene",
-            start: large ? "center center" : "top 60%",
-            end: large ? "+=220%" : "bottom 45%",
-            pin: large,
-            scrub: true,
-            onUpdate: (self) => beat(self.progress < 0.55 ? 0 : 1),
-            onLeave: () => beats.forEach((el) => el.classList.remove("is-dim")),
+          // The sentence that is playing is the one lit up; both are once it is over.
+          onUpdate: () => {
+            if (hi.progress() === 1) beats.forEach((el) => el.classList.remove("is-dim"));
+            else beat(hi.time() <= hi.labels["called"]! ? 0 : 1);
           },
         })
-        .fromTo(".hi-tap", { y: 120, opacity: 0 }, { y: 0, opacity: 1, duration: 1 })
+        .fromTo(
+          ".hi-tap",
+          { y: 120, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.45, ease: "power2.out" },
+        )
         .add(press())
         .fromTo(
           ".hi-line path",
           { strokeDashoffset: 1.05 },
-          { strokeDashoffset: 0, duration: 1.2 },
-          "-=0.6",
+          // GSAP would round the offset to whole numbers, and the line would pop in.
+          { strokeDashoffset: 0, duration: 1.1, ease: "sine.inOut", autoRound: false },
+          "-=0.55",
         )
-        .from(".hi-avatar", { scale: 0, duration: 0.7, ease: "back.out(2)" }, "-=0.3")
+        .from(".hi-avatar", { scale: 0, duration: 0.45, ease: "back.out(1.6)" }, "-=0.3")
         .fromTo(
           ".hi-ring",
           { scale: 1, opacity: 0.8 },
-          { scale: 2, opacity: 0, duration: 1.2, stagger: 0.4, immediateRender: false },
-          "-=0.3",
+          { scale: 2, opacity: 0, duration: 0.9, stagger: 0.25, immediateRender: false },
+          "-=0.25",
         )
-        .from(".hi-bubble", { scale: 0, duration: 0.7, ease: "back.out(2.5)" }, "<")
-        .from(".hi-toast", { y: 30, opacity: 0, duration: 0.6 }, "<0.3")
-        .to(".hi-tap", { left: "83%", top: "84.5%", duration: 1 }, "+=0.8")
+        .from(".hi-bubble", { scale: 0, duration: 0.5, ease: "back.out(1.8)" }, "<")
+        .from(".hi-toast", { y: 30, opacity: 0, duration: 0.45, ease: "power2.out" }, "<0.2")
+        .addLabel("called", "-=0.25")
+        .to(".hi-tap", { left: "83%", top: "84.5%", duration: 0.6 }, "called")
         .add(press())
-        .to(".hi-toast", { y: 30, opacity: 0, duration: 0.5 }, "-=0.3")
-        .to(".hi-bubble", { scale: 0, duration: 0.5 }, "<")
-        .to(".hi-avatar", { scale: 0, duration: 0.5 }, "<0.3")
-        .to(".hi-line path", { strokeDashoffset: 1.05, duration: 0.9 }, "<0.1")
-        .to(".hi-tap", { opacity: 0, duration: 0.4 });
+        .to(".hi-toast", { y: 30, opacity: 0, duration: 0.4 }, "-=0.2")
+        .to(".hi-bubble", { scale: 0, duration: 0.35 }, "<")
+        .to(".hi-avatar", { scale: 0, duration: 0.35 }, "<0.2")
+        .to(
+          ".hi-line path",
+          { strokeDashoffset: 1.05, duration: 0.8, ease: "sine.inOut", autoRound: false },
+          "<0.1",
+        )
+        .to(".hi-tap", { opacity: 0, duration: 0.3 })
+        .addLabel("undone");
+      // The scroll only says which half plays; each plays at its own pace, so it always glides.
+      const play = (to: number | string) => hi.tweenTo(to, { overwrite: true });
+      ScrollTrigger.create({
+        trigger: ".hi-scene",
+        start: large ? "top 45%" : "top 60%",
+        onEnter: () => play("called"),
+        onLeaveBack: () => play(0),
+      });
+      let turn = 0;
+      ScrollTrigger.create({
+        trigger: large ? ".say-hi" : ".hi-scene",
+        start: large ? "center center" : "top 60%",
+        end: large ? "+=150%" : "bottom 45%",
+        pin: large,
+        onUpdate: (self) => {
+          const now = self.progress < 0.5 ? 0 : 1;
+          if (now !== turn) play(now ? "undone" : "called");
+          turn = now;
+        },
+      });
 
       // Stats: the two halves of the statement come in from either side.
       gsap.from(".statement-a", {
@@ -388,12 +410,14 @@ if (document.querySelector(".hero")) {
         onCompleteParams: [".statement .pen"],
       });
 
-      // Private: the mint card opens out to the full width.
+      // Private: the mint card opens out to the full width. Only its background grows, by
+      // transform: Firefox redraws a changing clip-path on the processor every frame.
       gsap.fromTo(
-        ".private-panel",
-        { clipPath: "inset(6% 5% round 2rem)" },
+        ".private-card",
+        { scaleX: 0.88, scaleY: 0.88 },
         {
-          clipPath: "inset(0% 0% round 0rem)",
+          scaleX: 1,
+          scaleY: 1,
           ease: "none",
           scrollTrigger: { trigger: ".private", start: "top bottom", end: "top 25%", scrub: true },
         },
@@ -427,7 +451,7 @@ if (document.querySelector(".hero")) {
         trigger: ".signature",
         start: "top 85%",
         once: true,
-        onEnter: () => write($(".signature .write"), 0.9).delay(0.3),
+        onEnter: () => draw(".signature .write"),
       });
 
       // Footer: the name rises into view at the very end.
@@ -449,6 +473,11 @@ if (document.querySelector(".hero")) {
           requestAnimationFrame(() => intro.forEach((timeline) => timeline.restart(true))),
         ),
       );
+
+      return () => {
+        gsap.ticker.remove(glide);
+        lenis.destroy();
+      };
     },
   );
 

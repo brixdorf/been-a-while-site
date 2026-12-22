@@ -130,6 +130,31 @@ for (const path of homes) {
       ]);
     });
 
+    test("one notch of the mouse wheel glides instead of jumping", async ({ page, isMobile }) => {
+      test.skip(isMobile, "phones have no wheel and scroll natively");
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.goto(path);
+      await page.waitForTimeout(300);
+      await page.evaluate(() => {
+        const seen: number[] = [];
+        Object.assign(window, { seen });
+        addEventListener("scroll", () => seen.push(scrollY));
+      });
+      await page.mouse.move(700, 450);
+      await page.mouse.wheel(0, 300);
+      await expect.poll(() => page.evaluate(() => Math.round(scrollY))).toBe(300);
+      const seen = await page.evaluate(() => (window as unknown as { seen: number[] }).seen);
+      expect(seen.length).toBeGreaterThan(8);
+      expect(seen[0]).toBeLessThan(150);
+    });
+
+    test("with reduced motion the wheel scrolls as the browser does", async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.goto(path);
+      await expect(page.locator("html")).not.toHaveClass(/lenis/);
+    });
+
     test("scroll-linked scenes keep up with the scroll instead of trailing it", async ({
       page,
     }) => {
@@ -209,6 +234,52 @@ for (const path of homes) {
       expect(hidden).not.toContain(false);
       await scrollThrough(page);
       await expect.poll(() => page.locator("main .pen:not(.is-drawn)").count()).toBe(0);
+    });
+
+    test("a half drawn mark or word looks half drawn, not finished", async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+      await page.setViewportSize({ width: 1440, height: 800 });
+      await page.goto(path);
+      await scrollThrough(page);
+      await page.waitForTimeout(500);
+      for (const [where, strokes] of [
+        [".statement .pen", "path"],
+        [".signature .write", "mask path"],
+      ] as const) {
+        const words = page.locator(where);
+        await words.evaluate((el) => el.scrollIntoView({ block: "center" }));
+        await page.waitForTimeout(500);
+        // Shows the stroke at one moment of its drawing: 1 is not begun, 0 is finished.
+        const at = async (left: number) => {
+          await words.evaluate(
+            (el, [strokes, left]) => {
+              for (const stroke of el.querySelectorAll<SVGPathElement>(strokes)) {
+                stroke.style.transition = "none";
+                const dash = parseFloat(getComputedStyle(stroke).strokeDasharray);
+                stroke.style.strokeDashoffset = String(dash * left);
+              }
+            },
+            [strokes, left] as const,
+          );
+          return words.screenshot({ animations: "allow" });
+        };
+        const looks = [await at(0), await at(0.25), await at(0.5), await at(0.75)];
+        expect(new Set(looks.map((look) => look.toString("base64"))).size).toBe(4);
+      }
+    });
+
+    test("handwriting is one unbroken stroke, drawn over a second or more", async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+      await page.goto(path);
+      for (const word of await page.locator(".write").all()) {
+        const strokes = word.locator("mask path");
+        await expect(strokes).toHaveCount(1);
+        expect((await strokes.getAttribute("d"))!.match(/M/g)).toHaveLength(1);
+        await word.evaluate((el) => el.classList.add("is-drawn"));
+        expect(
+          await strokes.evaluate((el) => parseFloat(getComputedStyle(el).transitionDuration)),
+        ).toBeGreaterThanOrEqual(1);
+      }
     });
 
     test("the handwriting writes itself in", async ({ page }) => {

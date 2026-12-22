@@ -8,7 +8,7 @@ Live at https://beenawhile.romitraj.dev. It has three pages:
 - the privacy policy (`privacy.html`, served at `/privacy`; the app links to it)
 - the "page not found" page (`404.html`)
 
-It is a static site: plain HTML, CSS and TypeScript, built with [Vite+](https://viteplus.dev). Scroll motion uses [GSAP](https://gsap.com) with ScrollTrigger and SplitText. There are no analytics and no cookies.
+It is a static site: plain HTML, CSS and TypeScript, built with [Vite+](https://viteplus.dev). Scroll motion uses [GSAP](https://gsap.com) with ScrollTrigger and SplitText, and [Lenis](https://lenis.dev) for smooth wheel scrolling. There are no analytics and no cookies.
 
 ## Run it
 
@@ -78,6 +78,7 @@ Pushing `main` deploys. Dokploy builds the repo with Railpack, which serves `dis
 - **App screenshots and icon** from [Been a While](https://github.com/brixdorf/been-a-while), GPL-3.0-or-later.
 - **GPLv3 logo** by the Free Software Foundation (drawn by José Obed), public domain.
 - **GSAP** by GreenSock, under its [Standard "No Charge" license](https://gsap.com/standard-license). GSAP is not open source. Its licence notices stay in the built files.
+- **Lenis** by darkroom.engineering, MIT (in `licences/`).
 
 ## Licence
 
