@@ -1,0 +1,55 @@
+/* Long text pages: privacy policy and 404 */
+
+.prose {
+  max-width: 44rem;
+  /* Starts below the header, which lies over the page. */
+  padding-block: calc(2 * var(--space-3) + 2.25rem + var(--space-3)) 0;
+  h1 {
+    font-size: clamp(2.4rem, 1.8rem + 3vw, 3.8rem);
+  }
+  p {
+    margin-top: var(--space-2);
+    color: var(--ink2);
+  }
+  strong {
+    color: var(--ink);
+  }
+  .updated {
+    margin-top: var(--space-2);
+  }
+}
+
+/* The Privacy Policy is short, and set close so it reads at a glance. */
+.policy {
+  h1 {
+    font-size: clamp(2rem, 1.6rem + 2vw, 2.8rem);
+  }
+  h2 {
+    font-size: 1.2rem;
+    margin-top: var(--space-3);
+  }
+  p {
+    margin-top: var(--space-1);
+    font-size: 1.05rem;
+    line-height: 1.45;
+  }
+  .in-short {
+    margin-top: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+  }
+}
+
+.in-short {
+  border-radius: var(--radius-card);
+  background: var(--mint);
+  color: var(--on-pastel);
+  h2 {
+    margin-top: 0;
+  }
+  ul {
+    margin: var(--space-1) 0 0;
+    padding-left: 1.25rem;
+    font-size: 1.05rem;
+    line-height: 1.45;
+  }
+}

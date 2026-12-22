@@ -1,0 +1,363 @@
+/* Fonts from the app (SIL OFL 1.1, see licences/). */
+@font-face {
+  font-family: "Quicksand";
+  src: url("../fonts/quicksand.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Figtree";
+  src: url("../fonts/figtree.woff2") format("woff2");
+  font-weight: 300 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Caveat";
+  src: url("../fonts/caveat.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+/* Colours from the app's Color.kt, light then dark. */
+:root {
+  color-scheme: light dark;
+
+  --chalk-light: #f6f5f1;
+  --paper-light: #ffffff;
+  --ink-light: #1e1f24;
+  --ink2-light: #5e606a;
+  --hair-light: #e7e5de;
+  --pen-light: #2b5bd7;
+  --sky-light: #cfe8f6;
+  --mint-light: #d9eec9;
+  --butter-light: #fbe7a1;
+  --peach-light: #f8d5c6;
+
+  --chalk-dark: #1a1718;
+  --paper-dark: #262223;
+  --ink-dark: #f4efe9;
+  --ink2-dark: #cfc8c3;
+  --hair-dark: #3a3436;
+  --raised-dark: #302b2c;
+  --pen-dark: #9db6ff;
+  --sky-dark: #93c3e2;
+  --mint-dark: #a5cf92;
+  --butter-dark: #e6c76a;
+  --peach-dark: #e4a993;
+  /* Text on the pastel tiles in dark mode. */
+  --on-pastel-dark: #1e1f24;
+
+  --bg: var(--chalk-light);
+  --paper: var(--paper-light);
+  --ink: var(--ink-light);
+  --ink2: var(--ink2-light);
+  --hair: var(--hair-light);
+  --pen: var(--pen-light);
+  --sky: var(--sky-light);
+  --mint: var(--mint-light);
+  --butter: var(--butter-light);
+  --peach: var(--peach-light);
+  --on-pastel: var(--ink-light);
+  /* The snackbar is the other way round, so its action takes the other pen blue. */
+  --toast-action: var(--pen-dark);
+  --footer-bg: var(--ink-light);
+  --footer-ink: var(--chalk-light);
+
+  @media (prefers-color-scheme: dark) {
+    --bg: var(--chalk-dark);
+    --paper: var(--paper-dark);
+    --ink: var(--ink-dark);
+    --ink2: var(--ink2-dark);
+    --hair: var(--hair-dark);
+    --pen: var(--pen-dark);
+    --sky: var(--sky-dark);
+    --mint: var(--mint-dark);
+    --butter: var(--butter-dark);
+    --peach: var(--peach-dark);
+    --on-pastel: var(--on-pastel-dark);
+    --toast-action: var(--pen-light);
+    --footer-bg: var(--raised-dark);
+    --footer-ink: var(--ink-dark);
+  }
+
+  --font-heading: "Quicksand", "Figtree", system-ui, sans-serif;
+  --font-body: "Figtree", system-ui, sans-serif;
+  --font-pen: "Caveat", "Segoe Print", cursive;
+
+  --text-body: 1.125rem;
+  --text-small: 0.95rem;
+  --text-lead: clamp(1.1rem, 1rem + 0.4vw, 1.3rem);
+  --text-hero: clamp(3rem, 1rem + 7.5vw, 9rem);
+  --text-headline: clamp(2.15rem, 1rem + 5.1vw, 8rem);
+  --text-h2: clamp(2.4rem, 1.2rem + 4.5vw, 5.5rem);
+  --text-h3: clamp(1.4rem, 1.2rem + 1vw, 1.9rem);
+  --text-big: clamp(1.6rem, 1rem + 2vw, 2.8rem);
+  --pen-width: 3px;
+  @media (min-width: 56rem) {
+    --pen-width: clamp(5px, 0.45vw, 9px);
+  }
+
+  --space-1: 0.5rem;
+  --space-2: 1rem;
+  --space-3: 1.5rem;
+  --space-4: 2.5rem;
+  --space-5: 4rem;
+  --space-section: clamp(5rem, 3rem + 9vw, 10rem);
+
+  --radius-card: 1.75rem;
+  --radius-button: 0.9rem;
+  --radius-phone: 2.4rem;
+  --width-page: 72rem;
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+  --width-text: 36rem;
+  --phone-width: clamp(13.5rem, 55vw, 18.75rem);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  accent-color: var(--pen);
+  scrollbar-color: var(--ink2) var(--bg);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  line-height: 1.6;
+  font-size-adjust: from-font;
+}
+
+h1,
+h2 {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  margin: 0;
+}
+
+h1 {
+  line-height: 1.08;
+}
+h2 {
+  font-size: var(--text-h2);
+}
+
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color 0.2s;
+  &:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+:focus-visible {
+  outline: 3px solid var(--pen);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.skip-link {
+  position: absolute;
+  left: var(--space-2);
+  top: -4rem;
+  padding: var(--space-1) var(--space-2);
+  background: var(--ink);
+  color: var(--bg);
+  border-radius: var(--radius-button);
+  z-index: 1;
+  &:focus {
+    top: var(--space-2);
+  }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.wrap {
+  width: min(100% - 2 * var(--space-3), var(--width-page));
+  margin-inline: auto;
+}
+
+/* Header and footer */
+
+.site-header {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  padding: var(--space-3) var(--gutter);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 1.2rem;
+  text-decoration: none;
+  img {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+}
+
+.site-footer {
+  margin-top: var(--space-section);
+  padding: var(--space-5) var(--gutter) 0;
+  background: var(--footer-bg);
+  color: var(--footer-ink);
+  /* The footer is dark in both modes, so it takes the lighter pen blue. */
+  --pen: var(--pen-dark);
+  font-size: var(--text-small);
+  overflow: clip;
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1) var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  /* Dots only where the links fit on one line. */
+  @media (min-width: 64rem) {
+    ul {
+      column-gap: 0;
+    }
+    li + li::before {
+      content: "·";
+      content: "·" / "";
+      margin-inline: var(--space-2);
+    }
+  }
+  .trademarks {
+    margin-top: var(--space-3);
+    text-align: center;
+    font-size: 0.8rem;
+    opacity: 0.75;
+  }
+}
+
+.wordmark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2em;
+  margin: var(--space-5) 0 0;
+  padding-bottom: var(--space-5);
+  font-family: var(--font-pen);
+  font-weight: 700;
+  font-size: clamp(3rem, 12.5vw, 14rem);
+  line-height: 1;
+  color: var(--pen);
+  white-space: nowrap;
+  img {
+    width: 0.75em;
+    height: 0.75em;
+    border-radius: 0.22em;
+  }
+}
+
+/* Shared pieces */
+
+.phone {
+  width: var(--phone-width);
+  flex: none;
+  border: 0.45rem solid var(--ink-light);
+  border-radius: var(--radius-phone);
+  overflow: hidden;
+  background: var(--ink-light);
+  box-shadow: 0 1.5rem 3rem -1rem rgb(30 31 36 / 0.35);
+  img {
+    width: 100%;
+  }
+}
+
+.store {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-1);
+}
+
+/* Google's own badge file, never changed. Its picture has the clear space Google asks for built
+   in; the negative margin only takes that space off the layout above and below, where the gaps
+   already give it. */
+.play-badge img {
+  width: 13.5rem;
+  margin-block: -0.85rem;
+}
+
+.store-note {
+  color: var(--ink2);
+  font-size: var(--text-small);
+}
+
+.more {
+  display: inline-block;
+  margin-top: var(--space-3);
+  color: var(--pen);
+  font-weight: 600;
+}
+
+.tile-sky {
+  --tile: var(--sky);
+}
+.tile-butter {
+  --tile: var(--butter);
+}
+.tile-mint {
+  --tile: var(--mint);
+}
+.tile-peach {
+  --tile: var(--peach);
+}
+
+/* A pinned section loses its own clipping, so the page clips sideways here as well. */
+main {
+  overflow-x: clip;
+}
+
+main > section,
+.hero {
+  position: relative;
+  overflow: clip;
+}
+
+.lead,
+.people-text p,
+.pick-text p,
+.stats-body p {
+  color: var(--ink2);
+  font-size: var(--text-lead);
+  max-width: var(--width-text);
+}

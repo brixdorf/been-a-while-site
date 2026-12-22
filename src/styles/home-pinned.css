@@ -1,0 +1,527 @@
+/* Pick: the app's ring of people, which spins and lands on one, as in Reveal. In one column the
+   words come first. */
+
+.pick-stage {
+  display: grid;
+  gap: var(--space-4);
+  align-items: center;
+  justify-items: center;
+  min-height: 100svh;
+  padding: var(--space-section) var(--gutter);
+  @media (min-width: 56rem) {
+    padding-block: var(--space-3);
+  }
+  @media (min-width: 64rem) {
+    grid-template-columns: auto minmax(0, 32rem) auto;
+    justify-content: center;
+    gap: clamp(var(--space-5), 6vw, 7rem);
+    justify-items: start;
+  }
+}
+
+.pick-text {
+  @media (max-width: 63.99rem) {
+    order: -1;
+  }
+  p {
+    margin-top: var(--space-2);
+  }
+}
+
+.ring {
+  --size: clamp(16rem, 30vw, 26rem);
+  --spin: 0deg;
+  position: relative;
+  width: var(--size);
+  height: var(--size);
+  ol {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    rotate: var(--spin);
+  }
+  .avatar {
+    --at: calc(var(--i) * 60deg);
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 22%;
+    aspect-ratio: 1;
+    margin: -11% 0 0 -11%;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--tile);
+    color: var(--on-pastel);
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: calc(var(--size) * 0.08);
+    transform: rotate(var(--at)) translate(calc(var(--size) * 0.38))
+      rotate(calc(-1 * var(--at) - var(--spin)));
+    transition: scale 0.3s var(--ease-out);
+    svg {
+      width: 45%;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+    }
+    /* The ring fades in by opacity, which the browser does without repainting the shadow. */
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      box-shadow: 0 0 0 0.25rem var(--pen);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    &.is-on {
+      scale: 1.3;
+      &::after {
+        opacity: 1;
+      }
+    }
+  }
+  li:nth-child(1) {
+    --i: 0;
+  }
+  li:nth-child(2) {
+    --i: 1;
+  }
+  li:nth-child(3) {
+    --i: 2;
+  }
+  li:nth-child(4) {
+    --i: 3;
+  }
+  li:nth-child(5) {
+    --i: 4;
+  }
+  li:nth-child(6) {
+    --i: 5;
+  }
+}
+
+.ring-centre {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 26%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+/* Reminders: a giant heading, then two sentences that each bring out a screen. On large screens
+   each has the whole screen to itself: the heading slides across, then makes way for the two
+   sentences in the same place. */
+
+.reminders {
+  padding-block: 0 var(--space-section);
+  @media (min-width: 56rem) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 0;
+  }
+}
+
+@media (min-width: 56rem) {
+  .reminders-track,
+  .duo {
+    display: grid;
+    align-content: center;
+    min-height: 100svh;
+  }
+  .motion :is(.reminders-track, .duo) {
+    grid-area: 1 / 1;
+    transition:
+      opacity 0.6s 0.45s,
+      translate 0.8s 0.45s var(--ease-out);
+  }
+  /* The one that waits. It goes faster than the other comes, so they are never seen together. */
+  .motion .reminders:not(.shows-choices) .duo,
+  .motion .shows-choices .reminders-track {
+    opacity: 0;
+    pointer-events: none;
+    translate: 0 2rem;
+    transition:
+      opacity 0.4s,
+      translate 0.4s ease-in;
+  }
+  .motion .shows-choices .reminders-track {
+    translate: 0 -2rem;
+  }
+}
+
+.reminders-title {
+  padding-inline: var(--gutter);
+  text-align: center;
+  @media (min-width: 56rem) {
+    font-size: clamp(3.2rem, 12vw, 12rem);
+    line-height: 1.3;
+    letter-spacing: -0.035em;
+  }
+  /* While it slides across, it stays on one line. */
+  &.is-sliding {
+    white-space: nowrap;
+    width: max-content;
+  }
+}
+
+.duo {
+  --phone-width: min(52vw, 16rem);
+  position: relative;
+  width: min(44rem, 100% - 2 * var(--gutter));
+  margin-inline: auto;
+  padding-top: var(--space-4);
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: var(--text-big);
+  line-height: 1.3;
+  text-align: center;
+  @media (min-width: 56rem) {
+    --phone-width: clamp(8rem, (100svh - 21rem) * 0.45, 18rem);
+    padding-block: var(--space-3);
+  }
+  @media (min-width: 75rem) {
+    /* About as wide as a real phone, so its words read at their real size, and always whole: on a
+       low screen the whole phone is smaller. The pictures are 300 by 650, in a frame of 0.45rem. */
+    --phone-width: min(25rem, 27vw, (100svh - 3.4rem) * 300 / 650 + 0.9rem);
+    --words: min(44rem, 100vw - 2 * (var(--phone-width) + var(--space-4) + var(--gutter)));
+    width: 100%;
+    font-size: min(var(--text-big), 2.9vw);
+    > p {
+      width: var(--words);
+      margin-inline: auto;
+    }
+    .pop-line + .pop-line {
+      margin-top: var(--space-4);
+    }
+  }
+}
+
+.pop-line {
+  display: block;
+  + .pop-line {
+    margin-top: var(--space-3);
+  }
+}
+
+.pop-word {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--pen);
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline dotted 0.08em;
+  text-underline-offset: 0.2em;
+  &[aria-expanded="true"] {
+    text-decoration-style: solid;
+  }
+}
+
+/* The two screens stand together, one in front. Choosing the other shuffles it to the front:
+   the two part, change places and close up again. */
+.pop-shots {
+  display: grid;
+  justify-content: center;
+  grid-template-columns: calc(var(--phone-width) * 1.62);
+  margin-top: var(--space-4);
+}
+
+.pop-shot {
+  --side: -1;
+  grid-area: 1 / 1;
+  justify-self: start;
+  transform: rotate(calc(var(--side) * 5deg)) scale(0.86);
+  + .pop-shot {
+    --side: 1;
+    justify-self: end;
+  }
+  &.is-open {
+    z-index: 1;
+    transform: rotate(calc(var(--side) * 3deg));
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      transform 0.6s var(--ease-out),
+      z-index 0s 0.2s;
+    .pop-shots.is-shuffling & {
+      animation: shuffle 0.6s ease-in-out;
+    }
+  }
+}
+
+@keyframes shuffle {
+  35% {
+    translate: calc(var(--side) * 14%) 0;
+  }
+}
+
+/* With room beside the words, each screen waits out of sight and rises beside them, the first on
+   the right and the second on the left. */
+@media (min-width: 75rem) {
+  /* Nothing clips the phones or their shadows, so they never end in a straight line. */
+  .reminders {
+    overflow: visible;
+  }
+  .pop-shots {
+    display: block;
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    pointer-events: none;
+  }
+  .pop-shot {
+    --beside: calc(50% + var(--words) / 2 + var(--space-4));
+    position: absolute;
+    top: calc(50% - ((var(--phone-width) - 0.9rem) * 650 / 300 + 0.9rem) / 2);
+    left: var(--beside);
+    &,
+    &.is-open {
+      transform: rotate(calc(var(--side) * -2deg));
+    }
+    + .pop-shot {
+      left: auto;
+      right: var(--beside);
+    }
+    @media (scripting: enabled) {
+      visibility: hidden;
+      opacity: 0;
+      transition:
+        opacity 0.3s,
+        translate 0.3s,
+        visibility 0.3s;
+      &.is-open {
+        visibility: visible;
+        opacity: 1;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        translate: 0 0.75rem;
+        &.is-open {
+          translate: 0 0;
+          transition:
+            opacity 0.4s var(--ease-out),
+            translate 0.6s var(--ease-out);
+        }
+      }
+    }
+  }
+}
+
+/* Say hi: the phone stays while the two steps light up in turn. */
+
+.say-hi-stage {
+  display: grid;
+  gap: var(--space-4);
+  align-items: center;
+  justify-items: center;
+  min-height: 100svh;
+  padding: var(--space-section) var(--gutter);
+  @media (min-width: 56rem) {
+    grid-template-columns: 1fr 1fr;
+    padding-block: var(--space-3);
+  }
+}
+
+/* Pinned scenes: the phone always fits on the screen. */
+@media (min-width: 56rem) {
+  .pick,
+  .say-hi {
+    --phone-width: min(18.75rem, (100svh - 5rem) * 0.45);
+  }
+}
+
+/* One tap on the phone's call button, and a "hi" lands with the person at the other end. */
+.hi-scene {
+  position: relative;
+}
+
+.hi-line {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: var(--pen);
+  stroke-width: var(--pen-width);
+  stroke-linecap: round;
+  path {
+    vector-effect: non-scaling-stroke;
+  }
+}
+
+.hi-friend {
+  position: absolute;
+  left: -17%;
+  top: 31%;
+  width: 36%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  font-size: calc(var(--phone-width) * 0.15);
+  > * {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+  }
+}
+
+.hi-avatar {
+  display: grid;
+  place-items: center;
+  background: var(--tile);
+  color: var(--on-pastel);
+  box-shadow: 0 0 0 0.25rem var(--pen);
+  font-family: var(--font-heading);
+  font-weight: 700;
+}
+
+.hi-ring {
+  border: 3px solid var(--pen);
+  opacity: 0;
+}
+
+.hi-friend .hi-bubble {
+  inset: auto auto 88% 62%;
+  padding: 0.1em 0.5em 0.15em;
+  border-radius: 0.6em 0.6em 0.6em 0.1em;
+  background: var(--pen);
+  color: var(--bg);
+  font-family: var(--font-pen);
+  font-weight: 700;
+  font-size: 1.5em;
+  line-height: 1.15;
+  transform-origin: 0 100%;
+}
+
+.hi-toast {
+  position: absolute;
+  inset: auto 7% 13%;
+  display: flex;
+  justify-content: space-between;
+  padding: 0.8em 1em;
+  border-radius: 1em;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: calc(var(--phone-width) * 0.043);
+  font-weight: 600;
+  line-height: 1.3;
+  b {
+    color: var(--toast-action);
+  }
+}
+
+.hi-tap {
+  position: absolute;
+  left: 40%;
+  top: 67.4%;
+  width: 16%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  opacity: 0;
+  > * {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+  }
+}
+
+.hi-finger {
+  background: color-mix(in srgb, var(--pen) 75%, transparent);
+  border: 3px solid var(--paper-light);
+  box-shadow: 0 0.3rem 0.8rem rgb(0 0 0 / 0.3);
+}
+
+.hi-press {
+  background: var(--pen);
+  opacity: 0;
+}
+
+@media (max-width: 55.99rem) {
+  .say-hi-text {
+    order: -1;
+    h2 {
+      text-align: center;
+    }
+  }
+}
+
+/* Two steps joined by a line, each with the button the finger taps in it. The words never
+   change; a step's button fills with pen blue while it plays. Without motion both are filled. */
+.beats {
+  --gap: var(--space-3);
+  /* Its own stack, so the line can lie behind the icons. */
+  isolation: isolate;
+  display: grid;
+  gap: var(--gap);
+  width: fit-content;
+  max-width: 30rem;
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-lead);
+  line-height: 1.45;
+  @media (max-width: 55.99rem) {
+    margin-inline: auto;
+  }
+}
+
+.beat {
+  --icon: 3rem;
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--icon) 1fr;
+  gap: var(--space-2);
+  align-items: center;
+  text-wrap: balance;
+  /* The line runs from the middle of one icon to the middle of the next, behind both, so it
+     meets them whatever their size and however tall the words are. Each step draws its half, and
+     the halves overlap a little. */
+  &::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    left: calc(var(--icon) / 2 - 1px);
+    top: 50%;
+    height: calc(50% + var(--gap) + 1px);
+    width: 2px;
+    background: var(--hair);
+  }
+  + .beat::before {
+    top: 0;
+    height: 50%;
+  }
+}
+
+.beat-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--icon);
+  height: var(--icon);
+  border-radius: 50%;
+  background: var(--pen);
+  color: var(--bg);
+  transition:
+    background-color 0.35s,
+    color 0.35s,
+    scale 0.5s var(--ease-out);
+  svg {
+    width: 50%;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .motion .beat:not(.is-on) & {
+    background: var(--hair);
+    color: var(--ink2);
+    scale: 0.88;
+  }
+}
