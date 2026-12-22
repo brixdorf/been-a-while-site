@@ -50,10 +50,9 @@ const sizes = new ResizeObserver((entries) => {
 const observer = new IntersectionObserver(
   (entries) => {
     for (const entry of entries) {
-      if (entry.isIntersecting) {
-        entry.target.classList.add("is-drawn");
-        observer.unobserve(entry.target);
-      }
+      if (!entry.isIntersecting) continue;
+      entry.target.classList.add("is-drawn");
+      observer.unobserve(entry.target);
     }
   },
   // On phones not until they are well up the screen, like everything else there.

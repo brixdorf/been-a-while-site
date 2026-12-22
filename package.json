@@ -7,7 +7,6 @@
   "scripts": {
     "dev": "vp dev",
     "build": "vp build",
-    "preview": "vp preview",
     "check": "vp check && vp test run",
     "test:browser": "vp build && playwright test"
   },
