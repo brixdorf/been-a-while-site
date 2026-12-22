@@ -14,42 +14,34 @@ const SIZES: Record<string, string> = {
   reminder: "(min-width: 75rem) 25rem, (min-width: 56rem) 300px, 60vw",
 };
 
-// Dark before light and AVIF before PNG: the browser takes the first one that suits it.
-const picture = (
-  className: string,
-  srcset: (mode: string, type: string) => string,
-  sizes: string,
-  img: string,
-) => `<picture${className}>
-  <source media="(prefers-color-scheme: dark)" type="image/avif" srcset="${srcset("dark", "avif")}"${sizes} />
-  <source media="(prefers-color-scheme: dark)" srcset="${srcset("dark", "png")}"${sizes} />
-  <source type="image/avif" srcset="${srcset("light", "avif")}"${sizes} />
-  <img ${img} loading="lazy" decoding="async" />
-</picture>`;
+type Attribute = (name: string) => string;
 
-function appScreen(get: (attribute: string) => string, size = "row") {
-  const sizes = SIZES[size];
-  if (!sizes) throw new Error(`<app-screen> has an unknown size: ${size}`);
+// Dark before light and AVIF before PNG: the browser takes the first one that suits it, and the
+// light PNG in <img> when none does.
+const sources = (srcset: (mode: string, type: string) => string, sizes = "") => `
+  <source media="(prefers-color-scheme: dark)" type="image/avif" srcset="${srcset("dark", "avif")}" ${sizes} />
+  <source media="(prefers-color-scheme: dark)" srcset="${srcset("dark", "png")}" ${sizes} />
+  <source type="image/avif" srcset="${srcset("light", "avif")}" ${sizes} />`;
+
+function appScreen(get: Attribute, size = "row") {
+  if (!SIZES[size]) throw new Error(`<app-screen> has an unknown size: ${size}`);
+  const sizes = `sizes="${SIZES[size]}"`;
   const file = (mode: string, type: string, width: number) =>
     `${IMAGES}${get("name")}-${mode}-${width}.${type}`;
   const srcset = (mode: string, type: string) =>
     `${file(mode, type, 300)} 300w, ${file(mode, type, 600)} 600w`;
-  return picture(
-    "",
-    srcset,
-    ` sizes="${sizes}"`,
-    `src="${file("light", "png", 300)}" srcset="${srcset("light", "png")}" sizes="${sizes}" width="300" height="650" alt="${get("alt")}"`,
-  );
+  return `<picture>${sources(srcset, sizes)}
+  <img src="${file("light", "png", 300)}" srcset="${srcset("light", "png")}" ${sizes}
+    width="300" height="650" alt="${get("alt")}" loading="lazy" decoding="async" />
+</picture>`;
 }
 
-function statCard(get: (attribute: string) => string) {
+function statCard(get: Attribute) {
   const file = (mode: string, type: string) => `${IMAGES}stat-${get("name")}-${mode}.${type}`;
-  return picture(
-    ` class="${get("class")}"`,
-    file,
-    "",
-    `src="${file("light", "png")}" width="${get("width")}" height="${get("height")}" alt=""`,
-  );
+  return `<picture class="${get("class")}">${sources(file)}
+  <img src="${file("light", "png")}" width="${get("width")}" height="${get("height")}"
+    alt="" loading="lazy" decoding="async" />
+</picture>`;
 }
 
 export function expandPageTags(html: string): string {
@@ -59,7 +51,7 @@ export function expandPageTags(html: string): string {
       const attributes = new Map(
         [...text.matchAll(/([a-z]+)="([^"]*)"/g)].map((match) => [match[1], match[2]!]),
       );
-      const get = (attribute: string) => {
+      const get: Attribute = (attribute) => {
         const value = attributes.get(attribute);
         if (value === undefined) throw new Error(`${tag} needs ${attribute}="..."`);
         return value;
