@@ -1,4 +1,5 @@
 import { defineConfig } from "vite-plus";
+import { expandPageTags } from "./src/page-tags.ts";
 import { penMarks } from "./src/pen-marks.ts";
 
 export default defineConfig({
@@ -12,7 +13,13 @@ export default defineConfig({
       output: { comments: { legal: true, annotation: false, jsdoc: false } },
     },
   },
-  plugins: [{ name: "pen-marks", transformIndexHtml: penMarks }],
+  plugins: [
+    {
+      name: "page-tags",
+      // Before Vite looks for the pictures a page uses.
+      transformIndexHtml: { order: "pre", handler: (html) => penMarks(expandPageTags(html)) },
+    },
+  ],
   test: {
     include: ["src/**/*.test.ts"],
   },

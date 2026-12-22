@@ -41,6 +41,8 @@ The browser tests need Caddy (`scripts/get-caddy.sh`) and the Playwright browser
 ## How it fits together
 
 - Write a phrase between tildes in a page, like `~made that call.~`, and the build draws a pen mark around it (`src/pen-marks.ts`). Short phrases get a circle, longer ones an underline.
+- An app screenshot is one tag, like `<app-screen name="today-idle" alt="What it shows" />`, and the build turns it into the full picture code (`src/page-tags.ts`). `size` is only needed outside the moving rows: `scene` or `reminder`. The build stops if a picture is missing.
+- The footer of every page is `src/footer.html`. The build puts it where a page says `<site-footer />`.
 - `src/main.ts` draws the pen marks in as they come into view and runs the home page's scroll scenes. Large screens get the full motion with pinned scenes. Phones get lighter motion, with nothing pinned, and each animation waits until its section is properly in view. With reduced motion set, things only fade in.
 - `Caddyfile` is the web server setup the live site uses. It serves `/privacy` from `privacy.html` with no redirect, gives unknown paths a real 404, and sets the security and cache headers. It keeps no access log, so visitors' IP addresses are never written down.
 - `scripts/make-images.sh` makes the app screenshots in AVIF and PNG from the app repo's screenshot tests.
