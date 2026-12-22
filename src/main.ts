@@ -183,6 +183,10 @@ gsap.matchMedia().add(
 
     document.documentElement.classList.add("motion");
 
+    // GSAP undoes its own work when the layout changes. This stops the listeners added below.
+    const leaving = new AbortController();
+    const { signal } = leaving;
+
     // The mouse wheel glides instead of jumping a notch at a time. The scenes are updated in
     // the same frame as the scroll, so pinned ones hold still. Touch scrolls natively.
     const lenis = new Lenis();
@@ -360,7 +364,8 @@ gsap.matchMedia().add(
           },
         },
       );
-      let circled = false;
+      // Already drawn when a window grows to this layout.
+      let circled = pen.classList.contains("is-drawn");
       const change = () =>
         scene.classList.toggle(
           "shows-choices",
@@ -373,16 +378,28 @@ gsap.matchMedia().add(
         pin: true,
         onUpdate: change,
       });
-      pen.addEventListener("transitionend", () => {
-        circled = true;
-        change();
+      pen.addEventListener(
+        "transitionend",
+        () => {
+          circled = true;
+          change();
+        },
+        { signal },
+      );
+      signal.addEventListener("abort", () => {
+        title.classList.remove("is-sliding");
+        scene.classList.remove("shows-choices");
       });
       // The Tab key can reach the choices while they still wait out of sight: go to them.
-      $(".duo").addEventListener("focusin", () => {
-        if (scene.classList.contains("shows-choices")) return;
-        circled = true;
-        requestAnimationFrame(() => lenis.scrollTo(hold.end, { immediate: true }));
-      });
+      $(".duo").addEventListener(
+        "focusin",
+        () => {
+          if (scene.classList.contains("shows-choices")) return;
+          circled = true;
+          requestAnimationFrame(() => lenis.scrollTo(hold.end, { immediate: true }));
+        },
+        { signal },
+      );
     }
 
     // Say hi: a finger taps Call, a line runs out to the person and a "hi" pops up beside
@@ -564,6 +581,7 @@ gsap.matchMedia().add(
     );
 
     return () => {
+      leaving.abort();
       document.documentElement.classList.remove("motion");
       gsap.ticker.remove(glide);
       lenis.destroy();

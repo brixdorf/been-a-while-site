@@ -458,6 +458,45 @@ test("on a laptop the reminders heading is alone, then makes way for the two cho
   expect(Math.max(...both)).toBe(0);
 });
 
+test("turning a tablet from wide to tall and back leaves nothing of the other layout behind", async ({
+  page,
+}) => {
+  const wide = { width: 1000, height: 700 };
+  const tall = { width: 700, height: 1000 };
+  await page.setViewportSize(wide);
+  await page.goto("/");
+  await showReminderChoices(page);
+  await page.setViewportSize(tall);
+  await expect(page.locator(".pin-spacer .reminders")).toHaveCount(0);
+  // No empty stretch stays under the hero, where it was once held still.
+  expect(
+    await page
+      .locator(".hero")
+      .evaluate((el: HTMLElement) => el.parentElement!.offsetHeight - el.offsetHeight),
+  ).toBe(0);
+  // The heading is centred again, not left on one line at the side.
+  const words = () =>
+    page.locator(".reminders-title").evaluate((el) => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const { left, right } = range.getBoundingClientRect();
+      return Math.abs((left + right) / 2 - innerWidth / 2);
+    });
+  await expect.poll(words).toBeLessThan(20);
+  // Reaching the choices with the keyboard no longer jumps to where the scene once ended.
+  const word = page.getByRole("button", { name: "Surprise me" });
+  await word.scrollIntoViewIfNeeded();
+  const before = await page.evaluate(() => scrollY);
+  await word.focus();
+  await page.waitForTimeout(300);
+  expect(Math.abs((await page.evaluate(() => scrollY)) - before)).toBeLessThan(50);
+  // Wide again: the choices still come, though the circle was already drawn.
+  await word.blur();
+  await page.setViewportSize(wide);
+  await expect(page.locator(".pin-spacer .reminders")).toHaveCount(1);
+  await showReminderChoices(page);
+});
+
 test("tabbing to a reminder choice brings the choices into view", async ({ page, browserName }) => {
   test.skip(browserName === "webkit", "Safari's Tab key skips buttons by default");
   await page.setViewportSize({ width: 1440, height: 800 });
