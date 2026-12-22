@@ -8,7 +8,7 @@ Live at https://beenawhile.romitraj.dev. It has three pages:
 - the privacy policy (`privacy.html`, served at `/privacy`; the app links to it)
 - the "page not found" page (`404.html`)
 
-It is a static site: plain HTML, CSS and TypeScript, built with [Vite+](https://viteplus.dev). Scroll motion uses [GSAP](https://gsap.com) with ScrollTrigger and SplitText, and [Lenis](https://lenis.dev) for smooth wheel scrolling. There are no analytics and no cookies.
+It is a static site: plain HTML, CSS and TypeScript, built with [Vite+](https://viteplus.dev). Scroll motion uses [GSAP](https://gsap.com) with ScrollTrigger and SplitText, and [Lenis](https://lenis.dev) for smooth wheel scrolling. Visits are counted with Rybbit, on the live site only (`src/analytics.ts`). There are no cookies.
 
 ## Run it
 

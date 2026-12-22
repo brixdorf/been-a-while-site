@@ -477,3 +477,48 @@ test("the footer links to the privacy policy and the source code", async ({ page
     "https://github.com/brixdorf/been-a-while",
   );
 });
+
+test("analytics never load on localhost, but are allowed for the live site", async ({
+  page,
+  request,
+}) => {
+  const asked: string[] = [];
+  page.on("request", (sent) => asked.push(sent.url()));
+  for (const path of ["/", "/privacy", "/no-such-page"]) {
+    await page.goto(path, { waitUntil: "networkidle" });
+    const policy = (await request.get(path)).headers()["content-security-policy"];
+    expect(policy).toContain("script-src 'self' https://analytics.romitraj.dev;");
+    expect(policy).toContain("connect-src 'self' https://analytics.romitraj.dev;");
+  }
+  expect(asked.filter((url) => !url.startsWith("http://localhost"))).toEqual([]);
+});
+
+test("on the live site every page loads the analytics script once", async ({ page, request }) => {
+  // The built pages, answered under the live address; nothing reaches the real servers.
+  const live = "https://beenawhile.romitraj.dev";
+  const asked: string[] = [];
+  await page.route("**/*", async (route) => {
+    const url = new URL(route.request().url());
+    if (url.origin === live) {
+      const answer = await request.get(url.pathname);
+      return route.fulfill({
+        status: answer.status(),
+        headers: answer.headers(),
+        body: await answer.body(),
+      });
+    }
+    asked.push(url.href);
+    return route.fulfill({ contentType: "text/javascript", body: "" });
+  });
+  for (const path of ["/", "/privacy", "/no-such-page"]) {
+    asked.length = 0;
+    await page.goto(live + path, { waitUntil: "networkidle" });
+    expect(asked).toEqual(["https://analytics.romitraj.dev/api/script.js?siteId=c556b153b5ba"]);
+  }
+});
+
+test("the privacy policy says how the website counts visits, before Changes", async ({ page }) => {
+  await page.goto("/privacy");
+  const headings = await page.locator("h2").allInnerTexts();
+  expect(headings.indexOf("This website")).toBe(headings.indexOf("Changes") - 1);
+});
