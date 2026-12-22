@@ -802,6 +802,21 @@ for (const path of homes) {
   });
 }
 
+test("the home page's share picture is a real 1280 by 640 PNG at a full address", async ({
+  page,
+  request,
+}) => {
+  await page.goto("/");
+  const address = await page.locator('meta[property="og:image"]').getAttribute("content");
+  expect(address).toBe("https://beenawhile.romitraj.dev/social-preview.png");
+  const picture = await request.get(new URL(address!).pathname);
+  expect(picture.status()).toBe(200);
+  expect(picture.headers()["content-type"]).toBe("image/png");
+  const file = await picture.body();
+  expect([file.readUInt32BE(16), file.readUInt32BE(20)]).toEqual([1280, 640]);
+  expect(file.length).toBeLessThan(1_000_000);
+});
+
 test("the privacy policy answers at /privacy with no redirect", async ({ page }) => {
   const response = await page.goto("/privacy");
   expect(response?.status()).toBe(200);
