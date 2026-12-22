@@ -6,6 +6,8 @@
 	persist_config off
 	auto_https off
 
+	# The server's own messages only. There is no access log, as it would hold every visitor's
+	# IP address.
 	log {
 		format json
 	}
@@ -29,10 +31,6 @@
 }
 
 :{$PORT:80} {
-	log {
-		format json
-	}
-
 	respond /health 200
 
 	root * "{$SITE_ROOT:/app/dist}"

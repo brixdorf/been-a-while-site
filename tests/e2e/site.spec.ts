@@ -522,3 +522,37 @@ test("the privacy policy says how the website counts visits, before Changes", as
   const headings = await page.locator("h2").allInnerTexts();
   expect(headings.indexOf("This website")).toBe(headings.indexOf("Changes") - 1);
 });
+
+test("the privacy policy has all its sections, in order", async ({ page }) => {
+  await page.goto("/privacy");
+  expect(await page.locator("h2").allInnerTexts()).toEqual([
+    "In short",
+    "On your phone",
+    "Usage counts",
+    "Feedback",
+    "This website",
+    "Servers",
+    "Contact",
+  ]);
+});
+
+test("the privacy policy reads in under a minute and never says I, me, my or we", async ({
+  page,
+}) => {
+  await page.goto("/privacy");
+  const text = await page.locator("main").innerText();
+  // Adults read about 240 words a minute.
+  expect(text.trim().split(/\s+/).length).toBeLessThan(240);
+  expect(text).not.toMatch(/\b(I|I'm|me|my|we|our|us)\b/i);
+  for (const fact of [
+    "Romit Raj Sahu",
+    "hi@romitraj.dev",
+    "Resend",
+    "Cloudflare",
+    "Google backup",
+    "Help improve the app",
+    "5 years",
+    "30 days",
+  ])
+    expect(text).toContain(fact);
+});

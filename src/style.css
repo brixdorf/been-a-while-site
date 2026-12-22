@@ -1184,6 +1184,33 @@ main > section {
   }
 }
 
+/* The Privacy Policy is short, and set close so it reads at a glance. */
+.policy {
+  h1 {
+    font-size: clamp(2rem, 1.6rem + 2vw, 2.8rem);
+  }
+  h2 {
+    font-size: 1.2rem;
+    margin-top: var(--space-3);
+  }
+  p,
+  ul {
+    margin-top: var(--space-1);
+    font-size: 1.05rem;
+    line-height: 1.45;
+  }
+  ul {
+    margin-bottom: 0;
+  }
+  li + li {
+    margin-top: 0.2rem;
+  }
+  .in-short {
+    margin-top: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+  }
+}
+
 .in-short {
   margin-top: var(--space-4);
   padding: var(--space-3) var(--space-4);
