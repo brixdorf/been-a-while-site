@@ -86,12 +86,16 @@
 
   --text-body: 1.125rem;
   --text-small: 0.95rem;
+  --text-lead: clamp(1.1rem, 1rem + 0.4vw, 1.3rem);
   --text-hero: clamp(3rem, 1rem + 7.5vw, 9rem);
   --text-headline: clamp(2.15rem, 1rem + 5.1vw, 8rem);
   --text-h2: clamp(2.4rem, 1.2rem + 4.5vw, 5.5rem);
   --text-h3: clamp(1.4rem, 1.2rem + 1vw, 1.9rem);
   --text-big: clamp(1.6rem, 1rem + 2vw, 2.8rem);
   --pen-width: 3px;
+  @media (min-width: 56rem) {
+    --pen-width: clamp(5px, 0.45vw, 9px);
+  }
 
   --space-1: 0.5rem;
   --space-2: 1rem;
@@ -354,7 +358,7 @@ main > section,
 .pick-text p,
 .stats-body p {
   color: var(--ink2);
-  font-size: clamp(1.1rem, 1rem + 0.4vw, 1.3rem);
+  font-size: var(--text-lead);
   max-width: var(--width-text);
 }
 
@@ -877,6 +881,11 @@ main > section,
     line-height: 1.3;
     letter-spacing: -0.035em;
   }
+  /* While it slides across, it stays on one line. */
+  &.is-sliding {
+    white-space: nowrap;
+    width: max-content;
+  }
 }
 
 .duo {
@@ -1172,7 +1181,7 @@ main > section,
   margin: var(--space-4) 0 0;
   padding: 0;
   list-style: none;
-  font-size: clamp(1.1rem, 1rem + 0.4vw, 1.3rem);
+  font-size: var(--text-lead);
   line-height: 1.45;
   @media (max-width: 55.99rem) {
     margin-inline: auto;
@@ -1320,7 +1329,7 @@ main > section,
   p {
     margin-top: var(--space-2);
     max-width: var(--width-text);
-    font-size: clamp(1.1rem, 1rem + 0.4vw, 1.3rem);
+    font-size: var(--text-lead);
   }
   .more {
     color: inherit;
@@ -1434,12 +1443,6 @@ main > section,
   }
 }
 
-/* While a heading slides across, it stays on one line. */
-.reminders-title.is-sliding {
-  white-space: nowrap;
-  width: max-content;
-}
-
 /* Long text pages: privacy policy and 404 */
 
 .prose {
@@ -1493,12 +1496,6 @@ main > section,
     padding-left: 1.25rem;
     font-size: 1.05rem;
     line-height: 1.45;
-  }
-}
-
-@media (min-width: 56rem) {
-  :root {
-    --pen-width: clamp(5px, 0.45vw, 9px);
   }
 }
 
