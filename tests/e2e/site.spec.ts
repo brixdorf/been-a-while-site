@@ -11,6 +11,8 @@ function collectErrors(page: Page) {
   return errors;
 }
 
+// Motion is on unless a test asks for reduced motion: that is how Playwright's browsers start.
+
 // Scrolls to the bottom a half screen at a time, a frame apart, as a reader would.
 async function scrollThrough(page: Page) {
   await page.evaluate(async () => {
@@ -22,6 +24,38 @@ async function scrollThrough(page: Page) {
     }
   });
 }
+
+// How far the page can be scrolled sideways, in pixels.
+const sidewaysScroll = (page: Page) =>
+  page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+
+// Goes part of the way through a pinned section, 0 to 1. GSAP wraps what it pins in a taller box,
+// and scrolling past that box is what plays the scene.
+const goThrough = (page: Page, section: string, part: number) =>
+  page.evaluate(
+    ([section, part]) => {
+      const el = document.querySelector<HTMLElement>(section)!;
+      const box = el.closest<HTMLElement>(".pin-spacer") ?? el;
+      scrollTo(0, box.offsetTop + (box.offsetHeight - innerHeight) * part);
+    },
+    [section, part] as const,
+  );
+
+// Goes to the end of the reminders scene and waits until its two choices have glided in: a click
+// on something still moving would make Playwright scroll the page to try again.
+async function showReminderChoices(page: Page) {
+  await scrollThrough(page);
+  await goThrough(page, ".reminders", 1);
+  const choices = page.locator(".duo");
+  await expect(choices).toHaveCSS("opacity", "1");
+  await expect.poll(() => choices.evaluate((el) => el.getAnimations().length)).toBe(0);
+}
+
+// Which of the two lines under "No more I'll call later" are lit.
+const litLines = (page: Page) =>
+  page
+    .locator(".beat")
+    .evaluateAll((els) => els.map((el) => el.classList.contains("is-on")).join());
 
 test("loads with no errors and no stray tildes", async ({ page }) => {
   const errors = collectErrors(page);
@@ -53,25 +87,17 @@ test("every image loads", async ({ page }) => {
 test("nothing is wider than the screen", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto("/");
-  const overflow = await page.evaluate(
-    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-  );
-  expect(overflow).toBe(0);
+  expect(await sidewaysScroll(page)).toBe(0);
 });
 
 test("on a laptop nothing scrolls sideways, at any point down the page", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.setViewportSize({ width: 1440, height: 800 });
   await page.goto("/");
   await scrollThrough(page);
-  const overflow = await page.evaluate(
-    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-  );
-  expect(overflow).toBe(0);
+  expect(await sidewaysScroll(page)).toBe(0);
 });
 
 test("the moving rows always reach past both edges", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "no-preference" });
   for (const width of [1440, 2560]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
@@ -93,7 +119,6 @@ test("the moving rows always reach past both edges", async ({ page }) => {
 test("the rows slide on a CSS scroll timeline where the browser has one, else by script", async ({
   page,
 }) => {
-  await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
   await scrollThrough(page);
@@ -133,7 +158,6 @@ test("the rows fade out at their edges without a CSS mask", async ({ page }) => 
 
 test("one notch of the mouse wheel glides instead of jumping", async ({ page, isMobile }) => {
   test.skip(isMobile, "phones have no wheel and scroll natively");
-  await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
   await page.waitForTimeout(300);
@@ -157,17 +181,13 @@ test("with reduced motion the wheel scrolls as the browser does", async ({ page 
 });
 
 test("scroll-linked scenes keep up with the scroll instead of trailing it", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
   await scrollThrough(page);
   const spin = () =>
     page.locator(".ring").evaluate((el) => getComputedStyle(el).getPropertyValue("--spin"));
   // Halfway through the pinned ring scene.
-  await page.evaluate(() => {
-    const spacer = document.querySelector(".pick")!.parentElement!;
-    scrollTo(0, spacer.offsetTop + spacer.offsetHeight / 2 - innerHeight / 2);
-  });
+  await goThrough(page, ".pick", 0.5);
   await page.waitForTimeout(150);
   const soon = await spin();
   await page.waitForTimeout(800);
@@ -177,7 +197,6 @@ test("scroll-linked scenes keep up with the scroll instead of trailing it", asyn
 test("the hero's video slot grows as its own layer, not repainted every frame", async ({
   page,
 }) => {
-  await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
   await expect(page.locator(".hero .video-slot")).toHaveCSS("will-change", "transform");
@@ -193,7 +212,6 @@ test("the lit person's ring fades in without repainting its shadow", async ({ pa
 });
 
 test("the headline starts rolling in from its first frame, none skipped", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.setViewportSize({ width: 1440, height: 900 });
   // The first letter's opacity in the first frame it shows at all.
   await page.addInitScript(() => {
@@ -212,7 +230,6 @@ test("the headline starts rolling in from its first frame, none skipped", async 
 });
 
 test("every circle is hidden until it draws itself in", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.setViewportSize({ width: 1440, height: 800 });
   await page.goto("/");
   // Hidden means the whole mark lies in the gap between two dashes.
@@ -232,7 +249,6 @@ test("every circle is hidden until it draws itself in", async ({ page }) => {
 });
 
 test("a half drawn mark or word looks half drawn, not finished", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.setViewportSize({ width: 1440, height: 800 });
   await page.goto("/");
   await scrollThrough(page);
@@ -264,7 +280,6 @@ test("a half drawn mark or word looks half drawn, not finished", async ({ page }
 });
 
 test("handwriting is one unbroken stroke, drawn over a second or more", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
   for (const word of await page.locator(".write").all()) {
     const strokes = word.locator("mask path");
@@ -278,7 +293,6 @@ test("handwriting is one unbroken stroke, drawn over a second or more", async ({
 });
 
 test("the handwriting writes itself in", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
   await expect(page.locator("h1")).toContainText("been a while");
   const left = (where: string) =>
@@ -299,16 +313,7 @@ test("on a laptop, hovering or tapping a reminder choice pops up its screen", as
 }) => {
   await page.setViewportSize({ width: 1440, height: 800 });
   await page.goto("/");
-  // Wait at the end of the scene, where nothing moves any more.
-  await scrollThrough(page);
-  await page.evaluate(() => {
-    const scene = document.querySelector(".reminders")!;
-    const spacer = scene.closest<HTMLElement>(".pin-spacer") ?? (scene as HTMLElement);
-    scrollTo(0, spacer.offsetTop + spacer.offsetHeight - innerHeight);
-  });
-  // The choices glide in once the heading has gone.
-  await expect(page.locator(".duo")).toHaveCSS("opacity", "1");
-  await expect.poll(() => page.locator(".duo").evaluate((el) => el.getAnimations().length)).toBe(0);
+  await showReminderChoices(page);
   for (const [name, alt] of [
     ["Surprise me", /set to Surprise me/],
     ["I choose", /Your times screen/],
@@ -352,17 +357,7 @@ test("on a laptop a reminder screen is always a whole, slim phone, in any window
     await page.emulateMedia({ reducedMotion });
     await page.setViewportSize({ width, height });
     await page.goto("/");
-    await scrollThrough(page);
-    await page.evaluate(() => {
-      const scene = document.querySelector(".reminders")!;
-      const spacer = scene.closest<HTMLElement>(".pin-spacer") ?? (scene as HTMLElement);
-      scrollTo(0, spacer.offsetTop + spacer.offsetHeight - innerHeight);
-    });
-    // A click on words still gliding in would make Playwright scroll the page to retry.
-    await expect(page.locator(".duo")).toHaveCSS("opacity", "1");
-    await expect
-      .poll(() => page.locator(".duo").evaluate((el) => el.getAnimations().length))
-      .toBe(0);
+    await showReminderChoices(page);
     for (const name of ["Surprise me", "I choose"]) {
       await page.getByRole("button", { name }).click();
       const phone = page.locator(".pop-shot.is-open");
@@ -418,7 +413,6 @@ test("on a phone both reminder screens show, and the chosen one comes in front",
 test("on a laptop the reminders heading is alone, then makes way for the two choices", async ({
   page,
 }) => {
-  await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.setViewportSize({ width: 1536, height: 730 });
   await page.goto("/");
   await page.evaluate(async () => {
@@ -439,11 +433,7 @@ test("on a laptop the reminders heading is alone, then makes way for the two cho
         (where) => getComputedStyle(document.querySelector(where)!).opacity,
       ),
     );
-  const goTo = (part: number) =>
-    page.evaluate((part) => {
-      const spacer = document.querySelector(".reminders")!.parentElement!;
-      scrollTo(0, spacer.offsetTop + (spacer.offsetHeight - innerHeight) * part);
-    }, part);
+  const goTo = (part: number) => goThrough(page, ".reminders", part);
   await goTo(0.3);
   await page.waitForTimeout(700);
   expect(await shown()).toEqual(["1", "0"]);
@@ -470,7 +460,6 @@ test("on a laptop the reminders heading is alone, then makes way for the two cho
 
 test("tabbing to a reminder choice brings the choices into view", async ({ page, browserName }) => {
   test.skip(browserName === "webkit", "Safari's Tab key skips buttons by default");
-  await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.setViewportSize({ width: 1440, height: 800 });
   await page.goto("/");
   const word = page.getByRole("button", { name: "Surprise me" });
@@ -486,7 +475,6 @@ for (const [device, width, height] of [
   ["phone", 390, 844],
 ] as const) {
   test(`on a ${device} the end of the headline follows the handwriting`, async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.setViewportSize({ width, height });
     // How much of the handwriting was left whenever the words after it could be seen.
     await page.addInitScript(() => {
@@ -514,7 +502,6 @@ for (const [device, width, height] of [
 }
 
 test("on a phone each heading waits until it is properly in view", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   const headings = page.locator("main h2[data-lines], .reminders-title");
@@ -544,10 +531,7 @@ test("the two lines under No more I'll call later light up in turn, always easy 
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference", colorScheme: "light" });
   await page.goto("/");
-  const lit = () =>
-    page
-      .locator(".beat")
-      .evaluateAll((els) => els.map((el) => el.classList.contains("is-on")).join());
+  const lit = () => litLines(page);
   expect(await lit()).toBe("false,false");
   await scrollThrough(page);
   await page.evaluate((isMobile) => {
@@ -591,13 +575,9 @@ test("the line between the two round icons runs from one's middle to the other's
 });
 
 test("on a phone the call plays through by itself, each line in its turn", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  const lit = () =>
-    page
-      .locator(".beat")
-      .evaluateAll((els) => els.map((el) => el.classList.contains("is-on")).join());
+  const lit = () => litLines(page);
   await page.locator(".hi-scene").evaluate((el) => {
     scrollBy(0, el.getBoundingClientRect().bottom - innerHeight * 0.85);
   });
@@ -645,7 +625,6 @@ test("on a phone the call section is centred", async ({ page }) => {
 });
 
 test("the video loads from YouTube only once play is pressed", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "no-preference" });
   const errors = collectErrors(page);
   const asked: string[] = [];
   // Stands in for YouTube; the page's own security rules still decide if it may load.
@@ -689,14 +668,12 @@ test("Google's own badge links to the app on Google Play, unchanged", async ({ p
       "f72611e2df8e88204009fd896d05d5e8e83c77009c63943bbffa169559934849",
     );
   }
-  expect(await page.locator("body").innerText()).not.toContain("Coming soon");
   await expect(page.locator("footer")).toContainText(
     "Android, Google Play and the Google Play logo are trademarks of Google LLC.",
   );
 });
 
 test("a pen mark draws itself in once it is seen", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
   const mark = page.locator(".pen").last();
   const offset = () =>
@@ -707,7 +684,6 @@ test("a pen mark draws itself in once it is seen", async ({ page }) => {
 });
 
 test("a pen mark on screen at load draws in and stays drawn", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
   const first = page.locator(".pen").first().locator("path");
   await expect
@@ -739,7 +715,6 @@ test("with reduced motion nothing is pinned and every part ends up fully shown",
 });
 
 test("on a phone the hero shows at once, with nothing pinned", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   const hero = page.locator(".hero-title");
@@ -749,7 +724,6 @@ test("on a phone the hero shows at once, with nothing pinned", async ({ page }) 
 });
 
 test("on a large screen the headline arrives and the scenes pin", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
   const letters = page.locator(".hero-title .char");

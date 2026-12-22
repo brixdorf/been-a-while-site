@@ -4,8 +4,8 @@ import { penMarks } from "./pen-marks.ts";
 
 const visibleText = (html: string) =>
   html
-    .replace(/<svg[\s\S]*?<\/svg>/g, "")
-    .replace(/<[^>]+>/g, "")
+    .split(/<[^>]+>/)
+    .join("")
     .replaceAll("\u00A0", " ");
 
 describe("penMarks", () => {
