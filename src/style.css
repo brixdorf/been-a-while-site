@@ -86,7 +86,6 @@
 
   --text-body: 1.125rem;
   --text-small: 0.95rem;
-  --text-h1: clamp(2.6rem, 1.6rem + 5vw, 5.4rem);
   --text-hero: clamp(3rem, 1rem + 7.5vw, 9rem);
   --text-headline: clamp(2.15rem, 1rem + 5.1vw, 8rem);
   --text-h2: clamp(2.4rem, 1.2rem + 4.5vw, 5.5rem);
@@ -131,8 +130,7 @@ body {
 }
 
 h1,
-h2,
-h3 {
+h2 {
   font-family: var(--font-heading);
   font-weight: 700;
   line-height: 1.15;
@@ -142,14 +140,10 @@ h3 {
 }
 
 h1 {
-  font-size: var(--text-h1);
   line-height: 1.08;
 }
 h2 {
   font-size: var(--text-h2);
-}
-h3 {
-  font-size: var(--text-h3);
 }
 
 p {
@@ -1455,10 +1449,6 @@ main > section,
   h1 {
     font-size: clamp(2.4rem, 1.8rem + 3vw, 3.8rem);
   }
-  h2 {
-    font-size: var(--text-h3);
-    margin-top: var(--space-5);
-  }
   p {
     margin-top: var(--space-2);
     color: var(--ink2);
@@ -1492,8 +1482,6 @@ main > section,
 }
 
 .in-short {
-  margin-top: var(--space-4);
-  padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-card);
   background: var(--mint);
   color: var(--on-pastel);

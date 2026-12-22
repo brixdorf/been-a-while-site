@@ -78,7 +78,6 @@ Pushing `main` deploys. Dokploy builds the repo with Railpack, which serves `dis
 - **App screenshots and icon** from [Been a While](https://github.com/brixdorf/been-a-while), GPL-3.0-or-later.
 - **Google Play badge** from [Google](https://play.google.com/intl/en_us/badges/), unmodified. Android, Google Play and the Google Play logo are trademarks of Google LLC.
 - **Call and undo icons** from [Tabler Icons](https://tabler.io/icons), MIT (in `licences/`).
-- **GPLv3 logo** by the Free Software Foundation (drawn by José Obed), public domain.
 - **GSAP** by GreenSock, under its [Standard "No Charge" license](https://gsap.com/standard-license). GSAP is not open source. Its licence notices stay in the built files.
 - **Lenis** by darkroom.engineering, MIT (in `licences/`).
 
