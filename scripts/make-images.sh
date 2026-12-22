@@ -8,7 +8,7 @@ src="$1"
 out="$(dirname "$0")/../src/images"
 mkdir -p "$out"
 
-for name in setup_picker today_idle setup_reminders_surprise person stats_month privacy \
+for name in setup_picker today_idle today_revealed setup_reminders_surprise person stats_month privacy \
   people_list milestone setup_welcome setup_contacts setup_notifications settings_your_times; do
   for mode in light dark; do
     for width in 300 600; do

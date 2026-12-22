@@ -1,6 +1,6 @@
 # Been a While website
 
-The website for [Been a While](https://github.com/brixdorf/been-a-while), a small Android app that picks one person you care about and reminds you to reach out.
+The website for [Been a While](https://github.com/brixdorf/been-a-while), a small Android app that picks a person you care about and reminds you to reach out.
 
 Live at https://beenawhile.romitraj.dev. It has three pages:
 
@@ -8,7 +8,7 @@ Live at https://beenawhile.romitraj.dev. It has three pages:
 - the privacy policy (`privacy.html`, served at `/privacy`; the app links to it)
 - the "page not found" page (`404.html`)
 
-It is a static site: plain HTML, CSS and TypeScript, built with [Vite+](https://viteplus.dev). Scroll motion uses [GSAP](https://gsap.com) with ScrollTrigger and SplitText, and [Lenis](https://lenis.dev) for smooth wheel scrolling. Visits are counted with Rybbit, on the live site only (`src/analytics.ts`). There are no cookies.
+It is a static site: plain HTML, CSS and TypeScript, built with [Vite+](https://viteplus.dev). Scroll motion uses [GSAP](https://gsap.com) with ScrollTrigger and SplitText, and [Lenis](https://lenis.dev) for smooth wheel scrolling. Visits are counted with Rybbit, on the live site only (`src/analytics.ts`). The site sets no cookies. The video at the top loads from YouTube only once play is pressed.
 
 ## Run it
 
@@ -41,8 +41,8 @@ The browser tests need Caddy (`scripts/get-caddy.sh`) and the Playwright browser
 ## How it fits together
 
 - Write a phrase between tildes in a page, like `~made that call.~`, and the build draws a pen mark around it (`src/pen-marks.ts`). Short phrases get a circle, longer ones an underline.
-- `src/main.ts` draws the pen marks in as they come into view and runs the home page's scroll scenes. Large screens get the full motion with pinned scenes. Phones get lighter motion, with nothing pinned. With reduced motion set, things only fade in.
-- `Caddyfile` is the web server setup the live site uses. It serves `/privacy` from `privacy.html` with no redirect, gives unknown paths a real 404, and sets the security and cache headers.
+- `src/main.ts` draws the pen marks in as they come into view and runs the home page's scroll scenes. Large screens get the full motion with pinned scenes. Phones get lighter motion, with nothing pinned, and each animation waits until its section is properly in view. With reduced motion set, things only fade in.
+- `Caddyfile` is the web server setup the live site uses. It serves `/privacy` from `privacy.html` with no redirect, gives unknown paths a real 404, and sets the security and cache headers. It keeps no access log, so visitors' IP addresses are never written down.
 - `scripts/make-images.sh` makes the app screenshots in AVIF and PNG from the app repo's screenshot tests.
 
 ## Maintenance
@@ -76,6 +76,8 @@ Pushing `main` deploys. Dokploy builds the repo with Railpack, which serves `dis
 - **Fonts**, all under the SIL Open Font License 1.1 (in `licences/`): Quicksand by Andrew Paglinawan (Reserved Font Name "Quicksand", so it is only converted to WOFF2, never cut down), Figtree by Erik Kennedy, and Caveat by Impallari Type.
 - **Drawings** from [Humaaans](https://www.humaaans.com) by Pablo Stanley, CC0, taken from the app's drawables.
 - **App screenshots and icon** from [Been a While](https://github.com/brixdorf/been-a-while), GPL-3.0-or-later.
+- **Google Play badge** from [Google](https://play.google.com/intl/en_us/badges/), unmodified. Android, Google Play and the Google Play logo are trademarks of Google LLC.
+- **Call and undo icons** from [Tabler Icons](https://tabler.io/icons), MIT (in `licences/`).
 - **GPLv3 logo** by the Free Software Foundation (drawn by José Obed), public domain.
 - **GSAP** by GreenSock, under its [Standard "No Charge" license](https://gsap.com/standard-license). GSAP is not open source. Its licence notices stay in the built files.
 - **Lenis** by darkroom.engineering, MIT (in `licences/`).

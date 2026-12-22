@@ -56,7 +56,8 @@ const observer = new IntersectionObserver(
       }
     }
   },
-  { threshold: 1 },
+  // On phones not until they are well up the screen, like everything else there.
+  { threshold: 1, rootMargin: matchMedia("(max-width: 55.99rem)").matches ? "0% 0% -25%" : "0%" },
 );
 
 for (const mark of document.querySelectorAll(".pen")) {
@@ -81,39 +82,72 @@ const rows = new IntersectionObserver(
 );
 for (const row of document.querySelectorAll("[data-row]")) rows.observe(row);
 
+/* Video ---------------------------------------------------------------------------------- */
+
+// Nothing comes from YouTube until play is pressed; then its player takes the cover's place.
+const play = document.querySelector<HTMLButtonElement>(".video-play")!;
+play.addEventListener("click", () => {
+  const player = document.createElement("iframe");
+  player.src = `https://www.youtube-nocookie.com/embed/${play.dataset.video}?autoplay=1&playsinline=1&rel=0`;
+  player.title = "Video";
+  player.allow = "autoplay; encrypted-media; fullscreen; picture-in-picture";
+  play.replaceWith(player);
+  player.focus();
+});
+
 /* Reminder screens ----------------------------------------------------------------------- */
 
-// Hovering, focusing or tapping the first words of a sentence pops up its screen.
-for (const word of document.querySelectorAll<HTMLButtonElement>(".pop-word")) {
+// Each sentence's first words bring out its screen. With room beside the words, a screen pops up
+// while they are hovered, focused or tapped. Otherwise both screens show, and it comes in front.
+const beside = matchMedia("(min-width: 75rem)");
+const shots = document.querySelector(".pop-shots")!;
+const words = [...document.querySelectorAll<HTMLButtonElement>(".pop-word")];
+const shotOf = (word: Element) => document.getElementById(word.getAttribute("aria-controls")!)!;
+const isOpen = (word: Element) => shotOf(word).classList.contains("is-open");
+const open = (chosen?: Element) => {
+  for (const word of words) {
+    shotOf(word).classList.toggle("is-open", word === chosen);
+    word.setAttribute("aria-expanded", String(word === chosen));
+  }
+};
+const close = () => {
+  if (beside.matches) open();
+};
+const settle = () => open(beside.matches ? undefined : words[0]);
+settle();
+beside.addEventListener("change", settle);
+shots.addEventListener("animationend", () => shots.classList.remove("is-shuffling"));
+
+for (const word of words) {
   const line = word.closest(".pop-line")!;
-  const shot = line.querySelector(".pop-shot")!;
-  const show = (open: boolean) => {
-    shot.classList.toggle("is-open", open);
-    word.setAttribute("aria-expanded", String(open));
-  };
   let byTouch = false;
   word.addEventListener("pointerenter", (event) => {
-    if (event.pointerType === "mouse") show(true);
+    if (beside.matches && event.pointerType === "mouse") open(word);
   });
   line.addEventListener("pointerleave", (event) => {
-    if ((event as PointerEvent).pointerType === "mouse") show(false);
+    if ((event as PointerEvent).pointerType === "mouse") close();
   });
   word.addEventListener("pointerdown", (event) => {
     byTouch = event.pointerType !== "mouse";
   });
   word.addEventListener("click", (event) => {
+    if (!beside.matches) {
+      if (!isOpen(word)) shots.classList.add("is-shuffling");
+      open(word);
+      return;
+    }
     // A mouse click keeps open what hovering opened; a tap or the keyboard turns it on and off.
-    show((event.detail > 0 && !byTouch) || !shot.classList.contains("is-open"));
-    if (shot.classList.contains("is-open")) shot.scrollIntoView({ block: "nearest" });
+    if ((event.detail > 0 && !byTouch) || !isOpen(word)) open(word);
+    else close();
   });
-  word.addEventListener("blur", () => show(false));
-  document.addEventListener("pointerdown", (event) => {
-    if (!line.contains(event.target as Node)) show(false);
-  });
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") show(false);
-  });
+  word.addEventListener("blur", close);
 }
+document.addEventListener("pointerdown", (event) => {
+  if (!(event.target as Element).closest(".pop-line")) close();
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") close();
+});
 
 /* Home page scenes ----------------------------------------------------------------------- */
 
@@ -121,6 +155,12 @@ const $ = (selector: string) => document.querySelector<HTMLElement>(selector)!;
 const $$ = (selector: string) => gsap.utils.toArray<HTMLElement>(selector);
 
 if (document.querySelector(".hero")) {
+  // A pinned section is wrapped, and unwrapped again on every resize, which would start a playing
+  // video over. With a wrapper of its own from the start, the hero is never moved.
+  const heroWrapper = document.createElement("div");
+  $(".hero").before(heroWrapper);
+  heroWrapper.append($(".hero"));
+
   gsap.matchMedia().add(
     {
       large: "(min-width: 56rem) and (prefers-reduced-motion: no-preference)",
@@ -151,6 +191,12 @@ if (document.querySelector(".hero")) {
       lenis.on("scroll", () => ScrollTrigger.update());
       gsap.ticker.add(glide);
 
+      // Where on the screen something's top is when its animation starts. A phone shows little at
+      // once, so there it waits until its section is properly in view. Clamped, so what sits at
+      // the very end of the page still gets there.
+      const topAt = (onLarge: number, onPhone: number) =>
+        `clamp(top ${large ? onLarge : onPhone}%)`;
+
       const draw = (selector: string) => $(selector).classList.add("is-drawn");
 
       // Words with a pen mark are never split, so the mark stays round them all; they come in
@@ -158,7 +204,7 @@ if (document.querySelector(".hero")) {
       const pens = (el: HTMLElement) => gsap.utils.toArray<HTMLElement>(".pen", el);
 
       // Headings come in word by word, other blocks rise a little.
-      for (const heading of $$("[data-lines]")) {
+      for (const heading of $$(large ? "[data-lines]" : "[data-lines], .reminders-title")) {
         const split = SplitText.create(heading, { type: "words", ignore: ".pen" });
         gsap.from([...split.words, ...pens(heading)], {
           yPercent: 70,
@@ -166,16 +212,18 @@ if (document.querySelector(".hero")) {
           duration: 0.7,
           ease: "power3.out",
           stagger: 0.05,
-          scrollTrigger: { trigger: heading, start: "top 85%" },
+          scrollTrigger: { trigger: heading, start: topAt(85, 70) },
         });
       }
-      for (const el of $$("[data-rise]").filter((el) => !el.closest(".hero"))) {
+      for (const el of $$("[data-rise]").filter(
+        (el) => !el.closest(large ? ".hero, .duo" : ".hero"),
+      )) {
         gsap.from(el, {
           y: 40,
           opacity: 0,
           duration: 0.7,
           ease: "power3.out",
-          scrollTrigger: { trigger: el, start: "top 88%" },
+          scrollTrigger: { trigger: el, start: topAt(88, 75) },
         });
       }
 
@@ -186,28 +234,22 @@ if (document.querySelector(".hero")) {
         ...pens(el),
       ];
 
-      // Hero: on large screens the headline rolls in on load, then the video slot grows as
-      // you scroll and the words give way. Phones skip the intro so the page shows at once.
+      // Hero: "been a while" writes itself in, "since you made that call." follows at once and is
+      // circled. On large screens the rest rolls in on load too, then the video slot grows as you
+      // scroll and the words give way. Phones show the rest straight away.
       // The intro is started at the end, once everything is set up.
-      const intro: gsap.core.Timeline[] = [];
+      const intro = gsap.timeline({ paused: true, defaults: { ease: "expo.out" } });
+      const letters = { yPercent: 100, opacity: 0, duration: 0.8, stagger: 0.015 };
+      const writing = large ? 0.4 : 0.1;
+      intro
+        .call(draw, [".hero .write"], writing)
+        .from(rollIn($(".hero-b")), letters, writing + 1.4)
+        .call(draw, [".hero .pen"], writing + 1.9);
       if (large) {
-        intro.push(
-          gsap
-            .timeline({ paused: true, defaults: { ease: "expo.out" } })
-            .from(rollIn($(".hero-a")), {
-              yPercent: 100,
-              opacity: 0,
-              duration: 0.8,
-              stagger: 0.015,
-            })
-            .from(
-              rollIn($(".hero-b")),
-              { yPercent: 100, opacity: 0, duration: 0.8, stagger: 0.015 },
-              0.1,
-            )
-            .from(".hero .video-slot", { y: 80, scale: 0.85, opacity: 0, duration: 1 }, 0.2)
-            .from(".hero-foot > *", { y: 30, opacity: 0, duration: 0.7, stagger: 0.08 }, 0.35),
-        );
+        intro
+          .from(rollIn($(".hero-a")), letters, 0)
+          .from(".hero .video-slot", { y: 80, scale: 0.85, opacity: 0, duration: 1 }, 0.2)
+          .from(".hero-foot > *", { y: 30, opacity: 0, duration: 0.7, stagger: 0.08 }, 0.35);
 
         const slot = $(".hero .video-slot");
         gsap
@@ -217,6 +259,7 @@ if (document.querySelector(".hero")) {
               start: "top top",
               end: "+=60%",
               pin: true,
+              pinSpacer: heroWrapper,
               scrub: true,
             },
           })
@@ -233,18 +276,23 @@ if (document.querySelector(".hero")) {
           .to(".hero-foot", { y: 60, opacity: 0, ease: "none" }, 0);
       }
 
-      // Then "been a while" writes itself in, and the circle goes round "made that call."
-      intro.push(
-        gsap
-          .timeline({ paused: true, delay: large ? 0.4 : 0.1 })
-          .call(draw, [".hero .write"], 0.01)
-          .call(draw, [".hero .pen"], 1.4),
-      );
+      // Phones: the outer two of the three screens fan out from behind the middle one.
+      if (!large) {
+        gsap.from(".rows .phone:is(:nth-child(1), :nth-child(3))", {
+          x: 0,
+          y: 0,
+          rotation: 0,
+          duration: 1,
+          ease: "power3.out",
+          clearProps: "transform",
+          scrollTrigger: { trigger: ".rows", start: topAt(0, 55) },
+        });
+      }
 
       // Rows slide against each other while they pass, never so far that an end comes into view.
       // Browsers with scroll timelines run the slide themselves (style.css); the rest get it here.
       const native = CSS.supports("(animation-timeline: view()) and (animation-range: entry)");
-      for (const row of native ? [] : $$("[data-row]")) {
+      for (const row of native ? [] : $$(large ? "[data-row]" : ".stats-row [data-row]")) {
         const left = row.dataset.row === "left";
         // The tilted rows need a little spare at each end.
         const spare = row.closest(".rows") ? 64 : 0;
@@ -278,8 +326,8 @@ if (document.querySelector(".hero")) {
         ease: "none",
         scrollTrigger: {
           trigger: large ? ".pick" : ".ring",
-          start: large ? "center center" : "top 80%",
-          end: large ? "+=90%" : "bottom 20%",
+          start: large ? "center center" : "top 60%",
+          end: large ? "+=90%" : "bottom 15%",
           pin: large,
           scrub: true,
           onUpdate: (self) =>
@@ -287,35 +335,63 @@ if (document.querySelector(".hero")) {
         },
       });
 
-      // Reminders: the heading slides across the screen on one line.
-      const title = $(".reminders-title");
-      title.classList.add("is-sliding");
-      // It comes to rest with "your way" still in view, so its circle is seen being drawn.
-      const travel = () => title.scrollWidth - innerWidth * (large ? 0.65 : 0.35);
-      gsap.fromTo(
-        title,
-        { x: () => innerWidth * 0.5 },
-        {
-          x: () => -travel(),
-          ease: "none",
-          scrollTrigger: {
-            trigger: ".reminders-track",
-            start: large ? "top 20%" : "top bottom",
-            end: large ? () => `+=${travel()}` : "bottom top",
-            pin: large,
-            scrub: true,
-            invalidateOnRefresh: true,
-            // A fast scroll can carry the circle past before it was ever fully on screen.
-            onLeave: () => draw(".reminders .pen"),
+      // Reminders: on large screens the scene holds still while the heading slides across the
+      // screen on one line, alone. Once its circle is drawn, it makes way for the two choices.
+      if (large) {
+        const scene = $(".reminders");
+        const title = $(".reminders-title");
+        const pen = $(".reminders .pen");
+        title.classList.add("is-sliding");
+        // It comes to rest with "your way" in the middle.
+        const rest = () => innerWidth / 2 - pen.offsetLeft - pen.offsetWidth / 2;
+        const slide = () => innerWidth / 2 - rest();
+        gsap.fromTo(
+          title,
+          { x: () => innerWidth / 2 },
+          {
+            x: rest,
+            ease: "none",
+            scrollTrigger: {
+              trigger: scene,
+              start: "top top",
+              end: () => `+=${slide()}`,
+              scrub: true,
+              invalidateOnRefresh: true,
+              // A fast scroll can carry the circle past before it was ever fully on screen.
+              onLeave: () => draw(".reminders .pen"),
+            },
           },
-        },
-      );
+        );
+        let circled = false;
+        const change = () =>
+          scene.classList.toggle(
+            "shows-choices",
+            circled && hold.scroll() > hold.start + slide() + innerHeight * 0.2,
+          );
+        const hold = ScrollTrigger.create({
+          trigger: scene,
+          start: "top top",
+          end: () => `+=${slide() + innerHeight}`,
+          pin: true,
+          onUpdate: change,
+        });
+        pen.addEventListener("transitionend", () => {
+          circled = true;
+          change();
+        });
+        // The Tab key can reach the choices while they still wait out of sight: go to them.
+        $(".duo").addEventListener("focusin", () => {
+          if (scene.classList.contains("shows-choices")) return;
+          circled = true;
+          requestAnimationFrame(() => lenis.scrollTo(hold.end, { immediate: true }));
+        });
+      }
 
       // Say hi: a finger taps Call, a line runs out to the person and a "hi" pops up beside
-      // them. Then the finger taps Undo and it all goes back. Each sentence lights up in turn.
+      // them. Then the finger taps Undo and it all goes back. Each step lights up in turn.
       const beats = $$(".beat");
       const beat = (turn: number) =>
-        beats.forEach((el, i) => el.classList.toggle("is-dim", i !== turn));
+        beats.forEach((el, i) => el.classList.toggle("is-on", i === turn));
       gsap.set(".hi-line path", { strokeDasharray: "1 1.1" });
       const press = () =>
         gsap
@@ -332,11 +408,7 @@ if (document.querySelector(".hero")) {
         .timeline({
           paused: true,
           defaults: { ease: "power1.inOut" },
-          // The sentence that is playing is the one lit up; both are once it is over.
-          onUpdate: () => {
-            if (hi.progress() === 1) beats.forEach((el) => el.classList.remove("is-dim"));
-            else beat(hi.time() <= hi.labels["called"]! ? 0 : 1);
-          },
+          onUpdate: () => beat(hi.time() === 0 ? -1 : hi.time() <= hi.labels["called"]! ? 0 : 1),
         })
         .fromTo(
           ".hi-tap",
@@ -373,33 +445,54 @@ if (document.querySelector(".hero")) {
         )
         .to(".hi-tap", { opacity: 0, duration: 0.3 })
         .addLabel("undone");
-      // The scroll only says which half plays; each plays at its own pace, so it always glides.
-      const play = (to: number | string) => hi.tweenTo(to, { overwrite: true });
-      ScrollTrigger.create({
-        trigger: ".hi-scene",
-        start: large ? "top 45%" : "top 60%",
-        onEnter: () => play("called"),
-        onLeaveBack: () => play(0),
-      });
-      let turn = 0;
-      ScrollTrigger.create({
-        trigger: large ? ".say-hi" : ".hi-scene",
-        start: large ? "center center" : "top 60%",
-        end: large ? "+=150%" : "bottom 45%",
-        pin: large,
-        onUpdate: (self) => {
-          const now = self.progress < 0.5 ? 0 : 1;
-          if (now !== turn) play(now ? "undone" : "called");
-          turn = now;
-        },
-      });
+      const play = (to: number | string, onComplete?: () => void) =>
+        hi.tweenTo(to, { overwrite: true, onComplete });
+      if (large) {
+        // The scroll only says which half plays; each plays at its own pace, so it always glides.
+        ScrollTrigger.create({
+          trigger: ".hi-scene",
+          start: "top 45%",
+          onEnter: () => play("called"),
+          onLeaveBack: () => play(0),
+        });
+        let turn = 0;
+        ScrollTrigger.create({
+          trigger: ".say-hi",
+          start: "center center",
+          end: "+=150%",
+          pin: true,
+          onUpdate: (self) => {
+            const now = self.progress < 0.5 ? 0 : 1;
+            if (now !== turn) play(now ? "undone" : "called");
+            turn = now;
+          },
+        });
+      } else {
+        // Phones: once the phone is in view under the words, both halves play, with a pause
+        // between them to read.
+        const undo = gsap.delayedCall(1.5, () => play("undone")).pause();
+        ScrollTrigger.create({
+          trigger: ".hi-scene",
+          start: "bottom 92%",
+          onEnter: () => play("called", () => undo.restart(true)),
+          onLeaveBack: () => {
+            undo.pause();
+            play(0);
+          },
+        });
+      }
 
       // Stats: the two halves of the statement come in from either side.
       gsap.from(".statement-a", {
         xPercent: -20,
         opacity: 0,
         ease: "none",
-        scrollTrigger: { trigger: ".statement", start: "top 95%", end: "top 45%", scrub: true },
+        scrollTrigger: {
+          trigger: ".statement",
+          start: large ? "top 95%" : "top 85%",
+          end: "top 45%",
+          scrub: true,
+        },
       });
       gsap.from(".statement-b", {
         xPercent: 20,
@@ -443,13 +536,13 @@ if (document.querySelector(".hero")) {
         duration: 0.7,
         ease: "expo.out",
         stagger: 0.015,
-        scrollTrigger: { trigger: ".closing-title", start: "top 80%" },
+        scrollTrigger: { trigger: ".closing-title", start: topAt(80, 70) },
       });
 
       // The note is signed as you reach it.
       ScrollTrigger.create({
         trigger: ".signature",
-        start: "top 85%",
+        start: topAt(85, 80),
         once: true,
         onEnter: () => draw(".signature .write"),
       });
@@ -469,12 +562,11 @@ if (document.querySelector(".hero")) {
       // Setting all this up, and the fonts arriving, each hold up a few frames. The intro starts
       // after them, so none of its first frames are skipped.
       void document.fonts.ready.then(() =>
-        requestAnimationFrame(() =>
-          requestAnimationFrame(() => intro.forEach((timeline) => timeline.restart(true))),
-        ),
+        requestAnimationFrame(() => requestAnimationFrame(() => intro.play())),
       );
 
       return () => {
+        document.documentElement.classList.remove("motion");
         gsap.ticker.remove(glide);
         lenis.destroy();
       };

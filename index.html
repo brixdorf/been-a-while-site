@@ -7,14 +7,14 @@
     <title>Been a While</title>
     <meta
       name="description"
-      content="A small Android app that picks one person you care about and reminds you to reach out."
+      content="A small Android app that picks a person you care about and reminds you to reach out."
     />
     <link rel="canonical" href="https://beenawhile.romitraj.dev/" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Been a While" />
     <meta
       property="og:description"
-      content="A small Android app that picks one person you care about and reminds you to reach out."
+      content="A small Android app that picks a person you care about and reminds you to reach out."
     />
     <meta property="og:url" content="https://beenawhile.romitraj.dev/" />
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f5f1" />
@@ -76,12 +76,24 @@
           ></span>
           <span class="hero-b" data-split>since you ~made that call.~</span>
         </h1>
-        <div class="video-slot" aria-hidden="true">
-          <img src="./src/images/icon.svg" alt="" width="72" height="72" />
+        <div class="video-slot">
+          <!-- To change the video, change its ID here: the part of its YouTube address after v= -->
+          <button
+            class="video-play"
+            type="button"
+            data-video="zTWADetf7uY"
+            aria-label="Play the video"
+          >
+            <img src="./src/images/icon.svg" alt="" width="72" height="72" />
+            <span class="video-play-icon"
+              ><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M8 5.5v13l11 -6.5z" /></svg
+            ></span>
+          </button>
         </div>
         <div class="hero-foot">
           <p class="lead" data-rise>
-            A small Android app that picks one person you care about and reminds you to reach out.
+            A small Android app that picks a person you care about and reminds you to reach out.
           </p>
           <ol class="steps" data-rise>
             <li>Pick your people.</li>
@@ -89,7 +101,15 @@
             <li>Call them.</li>
           </ol>
           <div class="store" data-rise>
-            <p class="store-soon">Coming soon on Google Play</p>
+            <a
+              class="play-badge"
+              href="https://play.google.com/store/apps/details?id=app.brixdorf.beenawhile"
+              ><img
+                src="./src/images/google-play-badge.png"
+                alt="Get it on Google Play"
+                width="646"
+                height="250"
+            /></a>
             <p class="store-note">Free. No ads. No account.</p>
           </div>
         </div>
@@ -940,17 +960,32 @@
         <div class="reminders-track">
           <h2 class="reminders-title">Reminders, ~your way~</h2>
         </div>
-        <p class="duo">
-          <span class="pop-line" data-rise
-            ><button
-              class="pop-word"
-              type="button"
-              aria-expanded="false"
-              aria-controls="shot-surprise"
+        <div class="duo">
+          <p>
+            <span class="pop-line" data-rise
+              ><button
+                class="pop-word"
+                type="button"
+                aria-expanded="false"
+                aria-controls="shot-surprise"
+              >
+                Surprise me</button
+              >: the app picks the moment.</span
             >
-              Surprise me</button
-            >: the app picks the moment.<span class="phone pop-shot" id="shot-surprise"
-              ><picture>
+            <span class="pop-line" data-rise
+              ><button
+                class="pop-word"
+                type="button"
+                aria-expanded="false"
+                aria-controls="shot-choose"
+              >
+                I choose</button
+              >: you set the times you're usually free.</span
+            >
+          </p>
+          <div class="pop-shots" data-rise>
+            <div class="phone pop-shot" id="shot-surprise">
+              <picture>
                 <source
                   media="(prefers-color-scheme: dark)"
                   type="image/avif"
@@ -958,7 +993,7 @@
                     ./src/images/setup-reminders-surprise-dark-300.avif 300w,
                     ./src/images/setup-reminders-surprise-dark-600.avif 600w
                   "
-                  sizes="(min-width: 56rem) 300px, 60vw"
+                  sizes="(min-width: 75rem) 25rem, (min-width: 56rem) 300px, 60vw"
                 />
                 <source
                   media="(prefers-color-scheme: dark)"
@@ -966,7 +1001,7 @@
                     ./src/images/setup-reminders-surprise-dark-300.png 300w,
                     ./src/images/setup-reminders-surprise-dark-600.png 600w
                   "
-                  sizes="(min-width: 56rem) 300px, 60vw"
+                  sizes="(min-width: 75rem) 25rem, (min-width: 56rem) 300px, 60vw"
                 />
                 <source
                   type="image/avif"
@@ -974,7 +1009,7 @@
                     ./src/images/setup-reminders-surprise-light-300.avif 300w,
                     ./src/images/setup-reminders-surprise-light-600.avif 600w
                   "
-                  sizes="(min-width: 56rem) 300px, 60vw"
+                  sizes="(min-width: 75rem) 25rem, (min-width: 56rem) 300px, 60vw"
                 />
                 <img
                   src="./src/images/setup-reminders-surprise-light-300.png"
@@ -982,24 +1017,17 @@
                     ./src/images/setup-reminders-surprise-light-300.png 300w,
                     ./src/images/setup-reminders-surprise-light-600.png 600w
                   "
-                  sizes="(min-width: 56rem) 300px, 60vw"
+                  sizes="(min-width: 75rem) 25rem, (min-width: 56rem) 300px, 60vw"
                   width="300"
                   height="650"
                   alt="The When would you like a nudge? screen, set to Surprise me"
                   loading="lazy"
                   decoding="async"
-                /> </picture></span
-          ></span>
-          <span class="pop-line" data-rise
-            ><button
-              class="pop-word"
-              type="button"
-              aria-expanded="false"
-              aria-controls="shot-choose"
-            >
-              I choose</button
-            >: you set the times you're usually free.<span class="phone pop-shot" id="shot-choose"
-              ><picture>
+                />
+              </picture>
+            </div>
+            <div class="phone pop-shot" id="shot-choose">
+              <picture>
                 <source
                   media="(prefers-color-scheme: dark)"
                   type="image/avif"
@@ -1007,7 +1035,7 @@
                     ./src/images/settings-your-times-dark-300.avif 300w,
                     ./src/images/settings-your-times-dark-600.avif 600w
                   "
-                  sizes="(min-width: 56rem) 300px, 60vw"
+                  sizes="(min-width: 75rem) 25rem, (min-width: 56rem) 300px, 60vw"
                 />
                 <source
                   media="(prefers-color-scheme: dark)"
@@ -1015,7 +1043,7 @@
                     ./src/images/settings-your-times-dark-300.png 300w,
                     ./src/images/settings-your-times-dark-600.png 600w
                   "
-                  sizes="(min-width: 56rem) 300px, 60vw"
+                  sizes="(min-width: 75rem) 25rem, (min-width: 56rem) 300px, 60vw"
                 />
                 <source
                   type="image/avif"
@@ -1023,7 +1051,7 @@
                     ./src/images/settings-your-times-light-300.avif 300w,
                     ./src/images/settings-your-times-light-600.avif 600w
                   "
-                  sizes="(min-width: 56rem) 300px, 60vw"
+                  sizes="(min-width: 75rem) 25rem, (min-width: 56rem) 300px, 60vw"
                 />
                 <img
                   src="./src/images/settings-your-times-light-300.png"
@@ -1031,15 +1059,17 @@
                     ./src/images/settings-your-times-light-300.png 300w,
                     ./src/images/settings-your-times-light-600.png 600w
                   "
-                  sizes="(min-width: 56rem) 300px, 60vw"
+                  sizes="(min-width: 75rem) 25rem, (min-width: 56rem) 300px, 60vw"
                   width="300"
                   height="650"
                   alt="The Your times screen, with reminder times to change"
                   loading="lazy"
                   decoding="async"
-                /> </picture></span
-          ></span>
-        </p>
+                />
+              </picture>
+            </div>
+          </div>
+        </div>
       </section>
 
       <section class="say-hi">
@@ -1051,37 +1081,37 @@
                   media="(prefers-color-scheme: dark)"
                   type="image/avif"
                   srcset="
-                    ./src/images/person-dark-300.avif 300w,
-                    ./src/images/person-dark-600.avif 600w
+                    ./src/images/today-revealed-dark-300.avif 300w,
+                    ./src/images/today-revealed-dark-600.avif 600w
                   "
                   sizes="(min-width: 56rem) 300px, 60vw"
                 />
                 <source
                   media="(prefers-color-scheme: dark)"
                   srcset="
-                    ./src/images/person-dark-300.png 300w,
-                    ./src/images/person-dark-600.png 600w
+                    ./src/images/today-revealed-dark-300.png 300w,
+                    ./src/images/today-revealed-dark-600.png 600w
                   "
                   sizes="(min-width: 56rem) 300px, 60vw"
                 />
                 <source
                   type="image/avif"
                   srcset="
-                    ./src/images/person-light-300.avif 300w,
-                    ./src/images/person-light-600.avif 600w
+                    ./src/images/today-revealed-light-300.avif 300w,
+                    ./src/images/today-revealed-light-600.avif 600w
                   "
                   sizes="(min-width: 56rem) 300px, 60vw"
                 />
                 <img
-                  src="./src/images/person-light-300.png"
+                  src="./src/images/today-revealed-light-300.png"
                   srcset="
-                    ./src/images/person-light-300.png 300w,
-                    ./src/images/person-light-600.png 600w
+                    ./src/images/today-revealed-light-300.png 300w,
+                    ./src/images/today-revealed-light-600.png 600w
                   "
                   sizes="(min-width: 56rem) 300px, 60vw"
                   width="300"
                   height="650"
-                  alt="A person&#x27;s page, with buttons to call them or message them on WhatsApp"
+                  alt="The Today screen after Reveal: it&#x27;s been a while since you talked to Asha Menon, with Call and WhatsApp buttons"
                   loading="lazy"
                   decoding="async"
                 />
@@ -1094,7 +1124,7 @@
               aria-hidden="true"
               focusable="false"
             >
-              <path pathLength="1" d="M110 600 C 10 590, -62 470, -52 265" />
+              <path pathLength="1" d="M110 440 C 10 436, -62 370, -52 265" />
             </svg>
             <span class="hi-friend" aria-hidden="true"
               ><span class="hi-ring"></span><span class="hi-ring"></span
@@ -1108,11 +1138,28 @@
             ></span>
           </div>
           <div class="say-hi-text">
-            <h2 data-lines>One tap to say hi</h2>
-            <p class="beats">
-              <span class="beat">Call or WhatsApp right from the reveal.</span>
-              <span class="beat">Tapped by mistake? Undo.</span>
-            </p>
+            <h2 data-lines>No more ~I'll call later~</h2>
+            <ul class="beats">
+              <li class="beat">
+                <span class="beat-icon" aria-hidden="true"
+                  ><svg viewBox="0 0 24 24" focusable="false">
+                    <path
+                      d="M5 4h4l2 5l-2.5 1.5a11 11 0 0 0 5 5l1.5 -2.5l5 2v4a2 2 0 0 1 -2 2a16 16 0 0 1 -15 -15a2 2 0 0 1 2 -2"
+                    /></svg
+                ></span>
+                <span
+                  >The app tells you who it's been a while with. Call or WhatsApp them right
+                  there.</span
+                >
+              </li>
+              <li class="beat">
+                <span class="beat-icon" aria-hidden="true"
+                  ><svg viewBox="0 0 24 24" focusable="false">
+                    <path d="M9 14l-4 -4l4 -4M5 10h11a4 4 0 1 1 0 8h-1" /></svg
+                ></span>
+                <span>Tapped by mistake? Undo.</span>
+              </li>
+            </ul>
           </div>
         </div>
       </section>
@@ -1266,7 +1313,7 @@
               Your people and reach-outs never leave your phone. Your contacts are never shared.
               Backups go only where you choose.
             </p>
-            <a class="more" href="/privacy" data-rise>Read the privacy policy</a>
+            <a class="more" href="/privacy" data-rise>Read the Privacy Policy</a>
           </div>
           <div class="private-shots">
             <div class="phone">
@@ -1305,7 +1352,7 @@
                   sizes="(min-width: 56rem) 300px, 60vw"
                   width="300"
                   height="650"
-                  alt="The app&#x27;s Privacy policy screen, In short"
+                  alt="The app&#x27;s Privacy Policy screen, In short"
                   loading="lazy"
                   decoding="async"
                 />
@@ -1359,7 +1406,17 @@
 
       <section class="closing">
         <h2 class="closing-title" data-split>Someone's been on your mind. ~Call them.~</h2>
-        <div class="store" data-rise><p class="store-soon">Coming soon on Google Play</p></div>
+        <div class="store" data-rise>
+          <a
+            class="play-badge"
+            href="https://play.google.com/store/apps/details?id=app.brixdorf.beenawhile"
+            ><img
+              src="./src/images/google-play-badge.png"
+              alt="Get it on Google Play"
+              width="646"
+              height="250"
+          /></a>
+        </div>
         <picture class="closing-drawing">
           <source media="(prefers-color-scheme: dark)" srcset="./src/images/welcome-dark.svg" />
           <img
@@ -1417,15 +1474,22 @@
     </main>
     <footer class="site-footer">
       <ul>
-        <li><a href="/privacy">Privacy policy</a></li>
+        <li><a href="/privacy">Privacy Policy</a></li>
         <li><a href="https://github.com/brixdorf/been-a-while">Source code on GitHub</a></li>
         <li>
           <a href="https://www.gnu.org/licenses/gpl-3.0.html">Free software under GPLv3</a>
         </li>
         <li><a href="mailto:hi@romitraj.dev">hi@romitraj.dev</a></li>
-        <li><a href="https://romitraj.dev">romitraj.dev</a></li>
+        <li>
+          <a href="https://romitraj.dev/?utm_source=beenawhile&amp;utm_medium=referral"
+            >romitraj.dev</a
+          >
+        </li>
         <li>© 2026 Romit Raj Sahu</li>
       </ul>
+      <p class="trademarks">
+        Android, Google Play and the Google Play logo are trademarks of Google LLC.
+      </p>
       <p class="wordmark" aria-hidden="true">
         <img
           src="./src/images/icon.svg"
