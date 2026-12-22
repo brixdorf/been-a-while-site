@@ -4,6 +4,7 @@ import { defineConfig, devices } from "@playwright/test";
 export default defineConfig({
   testDir: "tests/e2e",
   forbidOnly: true,
+  fullyParallel: true,
   use: { baseURL: "http://localhost:4174" },
   projects: [
     { name: "chromium", use: devices["Desktop Chrome"] },
