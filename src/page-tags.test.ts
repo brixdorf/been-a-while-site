@@ -30,6 +30,15 @@ describe("expandPageTags", () => {
     expect(expandPageTags("<site-footer />")).toContain('<footer class="site-footer">');
   });
 
+  it("shows the Google Play badge or the coming soon text, by the switch", () => {
+    const badge = expandPageTags("<play-store /><play-store />", true);
+    expect(badge.match(/class="play-badge"/g)).toHaveLength(2);
+    expect(badge).not.toContain("Coming soon");
+    const soon = expandPageTags("<play-store /><play-store />", false);
+    expect(soon.match(/Coming soon on Google Play/g)).toHaveLength(2);
+    expect(soon).not.toContain("play.google.com");
+  });
+
   it("stops the build when a picture is missing, and says which", () => {
     expect(() => expandPageTags('<app-screen name="today-idel" alt="" />')).toThrow(
       "today-idel-dark-300.avif",
@@ -42,7 +51,7 @@ describe("expandPageTags", () => {
   });
 
   it("stops the build when a tag is not closed the way it should be", () => {
-    for (const tag of ['<app-screen name="person" alt="">', "<site-footer>"])
+    for (const tag of ['<app-screen name="person" alt="">', "<site-footer>", "<play-store>"])
       expect(() => expandPageTags(tag)).toThrow("/>");
   });
 });

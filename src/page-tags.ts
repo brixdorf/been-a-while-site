@@ -2,8 +2,10 @@
 //   <app-screen name="today-idle" alt="..." />   an app screenshot
 //   <stat-card name="month" ... />               a card cut out of a screenshot
 //   <site-footer />                              the footer in footer.html
+//   <play-store />                               the badge or "Coming soon", see play-store.ts
 
 import { existsSync, readFileSync } from "node:fs";
+import { ON_GOOGLE_PLAY } from "./play-store.ts";
 
 const IMAGES = "./src/images/";
 
@@ -44,8 +46,17 @@ function statCard(get: Attribute) {
 </picture>`;
 }
 
-export function expandPageTags(html: string): string {
+const PLAY_BADGE = `<a
+  class="play-badge"
+  href="https://play.google.com/store/apps/details?id=app.brixdorf.beenawhile"
+  ><img src="${IMAGES}google-play-badge.png" alt="Get it on Google Play" width="646" height="250"
+/></a>`;
+
+const COMING_SOON = `<p class="store-soon">Coming soon on Google Play</p>`;
+
+export function expandPageTags(html: string, onGooglePlay = ON_GOOGLE_PLAY): string {
   const out = html
+    .replaceAll("<play-store />", onGooglePlay ? PLAY_BADGE : COMING_SOON)
     .replace("<site-footer />", () => readFileSync("src/footer.html", "utf8"))
     .replace(/<(app-screen|stat-card)\s([^>]*)\/>/g, (tag, name: string, text: string) => {
       const attributes = new Map(
@@ -58,7 +69,7 @@ export function expandPageTags(html: string): string {
       };
       return name === "stat-card" ? statCard(get) : appScreen(get, attributes.get("size"));
     });
-  const [left] = out.match(/<(app-screen|stat-card|site-footer)[^>]*>/) ?? [];
+  const [left] = out.match(/<(app-screen|stat-card|site-footer|play-store)[^>]*>/) ?? [];
   if (left) throw new Error(`${left} must end with " />" and hold no other ">"`);
   // Vite leaves out a missing picture without a word, so check them all here.
   for (const [path] of out.matchAll(/\.\/src\/images\/[\w.-]+/g))

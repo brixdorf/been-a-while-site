@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
+import { ON_GOOGLE_PLAY } from "../../src/play-store.ts";
 
 declare global {
   // What a test's own script in the page writes down, for the test to read afterwards.
@@ -512,7 +513,8 @@ test("tabbing to a reminder choice brings the choices into view", async ({ page,
   await page.setViewportSize({ width: 1440, height: 800 });
   await page.goto("/");
   const word = page.getByRole("button", { name: "Surprise me" });
-  await page.locator(".play-badge").first().focus();
+  // The last thing in the hero that takes the focus: the badge, or the video before the app is out.
+  await page.locator(".hero").locator("a, button").last().focus();
   await page.keyboard.press("Tab");
   await expect(word).toBeFocused();
   await expect(page.locator(".duo")).toHaveCSS("opacity", "1");
@@ -700,6 +702,7 @@ test("the video loads from YouTube only once play is pressed", async ({ page }) 
 });
 
 test("Google's own badge links to the app on Google Play, unchanged", async ({ page, request }) => {
+  test.skip(!ON_GOOGLE_PLAY, "The app is not on Google Play yet");
   await page.goto("/");
   const badges = page.getByRole("link", { name: "Get it on Google Play" });
   await expect(badges).toHaveCount(2);
@@ -720,6 +723,13 @@ test("Google's own badge links to the app on Google Play, unchanged", async ({ p
   await expect(page.locator("footer")).toContainText(
     "Android, Google Play and the Google Play logo are trademarks of Google LLC.",
   );
+});
+
+test("until the app is out, nothing links to Google Play", async ({ page }) => {
+  test.skip(ON_GOOGLE_PLAY, "The app is on Google Play");
+  await page.goto("/");
+  await expect(page.getByText("Coming soon on Google Play")).toHaveCount(2);
+  await expect(page.locator('a[href*="play.google.com"]')).toHaveCount(0);
 });
 
 test("a pen mark draws itself in once it is seen", async ({ page }) => {
